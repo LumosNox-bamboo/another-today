@@ -445,7 +445,7 @@ export const householdSchema = z
         z.object({
           a: short,
           b: short,
-          type: z.enum(['室友', '伴侣', '夫妻', '手足', '亲子', '祖孙']),
+          type: z.enum(['室友', '朋友', '伴侣', '夫妻', '手足', '亲子', '祖孙']),
           warmth: bounded,
           conflict: bounded,
           lastDay: short,

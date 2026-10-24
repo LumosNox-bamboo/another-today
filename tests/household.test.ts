@@ -177,6 +177,22 @@ describe('one household in one persistent world', () => {
 });
 
 describe('household boundary cases', () => {
+  it('lets playable members interact during compatible activities at home', () => {
+    const w = fresh();
+    const friend = addResident(w, '小禾', 24, '朋友');
+    const bond = w.household.bonds.find((b) => [b.a, b.b].includes(friend));
+    expect(bond).toBeTruthy();
+    commandResident(w, 'resident-0', 'read', 'apartment', 30);
+    commandResident(w, friend, 'create', 'apartment', 30);
+    advance(w, 20 * MINUTE);
+    expect(bond!.warmth).toBeGreaterThan(55);
+    expect(resident(w, 'resident-0')!.events.some((e) => e.definition === 'family-moment')).toBe(
+      true,
+    );
+    expect(resident(w, friend)!.events.some((e) => e.definition === 'family-moment')).toBe(true);
+    expect(resident(w, friend)!.memories.some((m) => m.subject === 'relationship')).toBe(true);
+  });
+
   it('tracks shared focus against its original resident after selection changes', async () => {
     const { startShared, returnShared, confirmShared } =
       await import('../src/engine/SharedActivityEngine');

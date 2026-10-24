@@ -16,7 +16,7 @@ import { useRealClock } from './RealClock';
 import { FocusRewards } from './FocusRewards';
 import { clockText, focusRemaining } from '../engine/FocusRewardEngine';
 import { walletMembers, walletLabel } from '../engine/WalletEngine';
-import { lifeRole, resident, selectResident } from '../engine/HouseholdEngine';
+import { commandResident, lifeRole, resident, selectResident } from '../engine/HouseholdEngine';
 import { GameStage } from './GameStage';
 import { LivingWorld, LivingSettings, CausalityView } from './LivingWorld';
 import { InstallApp } from './InstallApp';
@@ -64,6 +64,7 @@ import {
   type Trait,
   type LifeEvent,
   sceneNames,
+  activityNames,
   traitNames,
   labels,
   dayKey,
@@ -589,6 +590,53 @@ export function App() {
                 text="每个人都有自己的计划，有些故事会与你的故事相遇。"
               />
               <div className="relation-grid">
+                {w.household.members
+                  .filter((m) => m.id !== w.household.active)
+                  .map((m) => {
+                    const p = resident(w, m.id)!;
+                    const bond = w.household.bonds.find(
+                      (b) => [b.a, b.b].includes(w.household.active) && [b.a, b.b].includes(m.id),
+                    );
+                    const shared = p.events
+                      .filter((e) => e.definition.startsWith('family-'))
+                      .at(-1);
+                    const current = w.household.members.find((x) => x.id === w.household.active);
+                    return (
+                      <section key={m.id} className="card npc-card household-person-card">
+                        <div className="npc-heading">
+                          <Avatar world={{ ...w, character: p.character }} />
+                          <div>
+                            <h3>{p.character.name}</h3>
+                            <p>
+                              {p.character.age} 岁 · {lifeRole(p.character)} ·{' '}
+                              {sceneNames[p.activity.scene]} · {activityNames[p.activity.kind]}
+                            </p>
+                          </div>
+                          <Tag>{bond?.type || '同住成员'}</Tag>
+                        </div>
+                        <p className="npc-story">
+                          {shared?.text ||
+                            `${p.character.name}正在过自己的今天。切换过去，可以直接安排 TA 的行动。`}
+                        </p>
+                        <div className="button-row">
+                          <button onClick={() => mutate((x) => selectResident(x, m.id))}>
+                            切换为主控
+                          </button>
+                          <button
+                            disabled={m.queue.length > 0 || (current?.queue.length ?? 0) > 0}
+                            onClick={() =>
+                              mutate((x) => {
+                                commandResident(x, x.household.active, 'eat', 'apartment', 30);
+                                commandResident(x, m.id, 'eat', 'apartment', 30);
+                              })
+                            }
+                          >
+                            邀请一起吃饭
+                          </button>
+                        </div>
+                      </section>
+                    );
+                  })}
                 {w.npcs.map((n, i) => (
                   <section key={n.id} className="card npc-card">
                     <div className="npc-heading">

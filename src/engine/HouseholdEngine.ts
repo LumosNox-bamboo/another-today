@@ -14,6 +14,8 @@ import {
   dayKey,
   record,
   activityNames,
+  sceneNames,
+  random,
   uid,
 } from './model';
 import { rememberEvent } from './MemoryEngine';
@@ -299,8 +301,12 @@ export function familyTick(w: World) {
     if (
       b.lastDay === dayKey(w.time) ||
       a.activity.scene !== c.activity.scene ||
-      a.activity.kind !== c.activity.kind ||
-      !['eat', 'socialize', 'read', 'walk'].includes(a.activity.kind)
+      !['eat', 'socialize', 'read', 'walk', 'create', 'play', 'garden', 'rest'].includes(
+        a.activity.kind,
+      ) ||
+      !['eat', 'socialize', 'read', 'walk', 'create', 'play', 'garden', 'rest'].includes(
+        c.activity.kind,
+      )
     )
       continue;
     // Count actual overlapping time, not merely two queued commands.
@@ -311,15 +317,32 @@ export function familyTick(w: World) {
     )
       continue;
     b.lastDay = dayKey(w.time);
-    b.warmth = clamp(b.warmth + 2);
-    b.conflict = clamp(b.conflict - 1);
-    const text = `${a.character.name}和${c.character.name}一起${activityNames[a.activity.kind]}，聊起今天的小事。`;
+    const warmthBias = (a.character.traits.kindness + c.character.traits.kindness) / 200;
+    const tense = (a.character.traits.sensitivity + c.character.traits.sensitivity) / 200;
+    const friction = random(w) < Math.max(0.08, tense * 0.18 - warmthBias * 0.08);
+    b.warmth = clamp(b.warmth + (friction ? 0 : 2));
+    b.conflict = clamp(b.conflict + (friction ? 1 : -1));
+    const text = friction
+      ? `${a.character.name}和${c.character.name}在${sceneNames[a.activity.scene]}碰到一起，因为小事有些意见不合，后来各自缓了缓。`
+      : `${a.character.name}和${c.character.name}在${sceneNames[a.activity.scene]}一起${activityNames[a.activity.kind]}，聊起今天的小事。`;
     for (const id of [b.a, b.b]) {
       selectResident(w, id);
-      w.needs.social = clamp(w.needs.social - 10);
-      w.needs.mood = clamp(w.needs.mood + 3);
-      const e = record(w, '一起度过的片刻', text, '家庭', true, 'family-moment');
-      rememberEvent(w, e, 65);
+      w.needs.social = clamp(w.needs.social - (friction ? 3 : 10));
+      w.needs.mood = clamp(w.needs.mood + (friction ? 0 : 3));
+      const e = record(
+        w,
+        friction ? '家人之间的小摩擦' : '一起度过的片刻',
+        text,
+        '家庭',
+        true,
+        friction ? 'family-friction' : 'family-moment',
+      );
+      rememberEvent(w, e, friction ? 55 : 65);
+      const memory = w.memories.find((m) => m.source === e.id);
+      if (memory) {
+        memory.subject = 'relationship';
+        memory.relatedCharacters = [id === b.a ? b.b : b.a];
+      }
     }
     selectResident(w, selected);
   }

@@ -38,7 +38,7 @@ const actions: [Activity, Scene, string, string][] = [
   ['wash', 'apartment', '🫧', '洗漱'],
   ['rest', 'apartment', '☕', '坐下来休息'],
 ];
-const bondTypes = ['室友', '伴侣', '夫妻', '手足', '亲子', '祖孙'] as const;
+const bondTypes = ['室友', '朋友', '伴侣', '夫妻', '手足', '亲子', '祖孙'] as const;
 export function Household({
   world: w,
   onView,
