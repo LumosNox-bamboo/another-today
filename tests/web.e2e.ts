@@ -1,3 +1,4 @@
+import { dialogue } from '../src/content/dialogue';
 import { createServer } from 'node:https';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -38,7 +39,13 @@ test('friends can create, play, export and resume their own browser world', asyn
   await expect(page.locator('.message').last()).toContainText('地点是');
   await page.getByRole('textbox', { name: '聊天内容' }).fill('晚安');
   await page.getByRole('button', { name: '发送', exact: true }).click();
-  await expect(page.locator('.message').last()).toContainText('晚安');
+  await expect
+    .poll(async () =>
+      (dialogue.goodnight as readonly string[]).includes(
+        (await page.locator('.message').last().textContent()) || '',
+      ),
+    )
+    .toBe(true);
   await page.screenshot({ path: test.info().outputPath('everyday-dialogue.png'), fullPage: true });
   await page.getByRole('button', { name: '关闭', exact: true }).click();
   const before = await saved();
