@@ -13,9 +13,7 @@ export function FocusRewards({ world: w }: { world: World }) {
   return (
     <div className="focus-rewards">
       <Exchange world={w} />
-      <p>
-        已完成 {total} 个任务。计划完成或番茄钟任务确认后，都会获得一次随机奖励。累计解锁也会保留。
-      </p>
+      <p>已完成 {total} 个任务。每次确认做完一件事，就会领到一份随机奖励。已经解锁的奖励会保留。</p>
       <h3>礼物与道具</h3>
       <p className="muted">使用对象：{w.character.name}。购物卡兑换到 TA 所属的钱包。</p>
       <div className="reward-grid">

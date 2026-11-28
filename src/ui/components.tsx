@@ -123,7 +123,7 @@ export function CreateCharacter({ onCancel }: { onCancel?: () => void }) {
         <div className="creation-note">
           一间小屋，一个新的开始。
           <br />
-          不必时刻陪伴，生活也会慢慢发生。
+          你关上游戏后，角色也会继续过日子。
         </div>
       </div>
       <div className="creation-form">
@@ -131,8 +131,8 @@ export function CreateCharacter({ onCancel }: { onCancel?: () => void }) {
           {String(step + 1).padStart(2, '0')} / 03 ·{' '}
           {['认识一个新朋友', '一点独特的性格', '从这里开始生活'][step]}
         </div>
-        <h2>{['TA 是什么样的人？', '每个人，都有自己的节奏', '给今天一个起点'][step]}</h2>
-        <p className="muted">这些是故事的起点。之后的日子，会慢慢改变 TA。</p>
+        <h2>{['角色资料', '角色性格', '开局设置'][step]}</h2>
+        <p className="muted">这是角色刚搬来时的样子，性格以后也会变。</p>
         {step === 0 && (
           <div className="form-grid">
             <label>

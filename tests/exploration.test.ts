@@ -292,7 +292,7 @@ it('ordinary old stories no longer occupy every story slot forever while the pla
 import { lifeReply } from '../src/engine/LifeInteractionEngine';
 it('talks about visited places and owned discoveries without inventing a journey', () => {
   const w = fresh();
-  expect(lifeReply(w, '最近去了哪里？')).toContain('还没有亲自去过');
+  expect(lifeReply(w, '最近去了哪里？')).toContain('还没去过街区外头');
   suggestDestination(w, 'greenhouse');
   expect(lifeReply(w, '讲讲散步见闻')).not.toContain('玻璃温室');
   visit(w, 'riverside', 'walk');

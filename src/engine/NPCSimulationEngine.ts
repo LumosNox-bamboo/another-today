@@ -130,7 +130,7 @@ export function encounter(w: World, n?: NPC) {
       kind: 'romance',
       npcId: n.id,
       title: `和${n.name}更近一点？`,
-      text: `几次愉快的相处后，${w.character.name}想问问对方的心意。亲密关系仍需要双方愿意。`,
+      text: `见了几次，聊得都挺好。${w.character.name}想问问对方，要不要再往前走一步。两个人都愿意才算。`,
       created: w.time,
     });
   }

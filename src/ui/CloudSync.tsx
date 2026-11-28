@@ -56,15 +56,15 @@ export function CloudSync() {
     const takeover = cloud.sync?.mode === 'locked';
     const message =
       source === 'cloud'
-        ? '将先备份本机世界，再从云端继续。另一台设备若还在游玩，会在下次同步时停止上传。继续？'
-        : '以本机世界继续，并将其保存到云端；云端保留最近五版。另一台设备的未同步进度不会合并。继续？';
+        ? '先备份本机存档，再载入云端进度。其他设备还在玩的话，下次同步时会停止上传。继续吗？'
+        : '把本机进度存到云端？云端会保留最近五版，其他设备还没同步的进度不会合进来。';
     if (window.confirm(message)) chooseCloud(source, takeover);
   }
   return (
     <section className="card cloud-card" aria-label="跨设备云存档">
-      <h2>同一个今天，换个设备继续</h2>
+      <h2>跨设备存档</h2>
       {!cloud.configured ? (
-        <p>云同步尚未接通正式服务。目前仍保存在本机，可用下方的导出 / 导入转移进度。</p>
+        <p>现在连不上正式的云同步服务。进度还存在本机，换设备可以用下面的导出和导入。</p>
       ) : !cloud.email || cloud.recovering ? (
         <form
           onSubmit={(event) => {
@@ -139,7 +139,7 @@ export function CloudSync() {
                 checked={consent}
                 onChange={(e) => setConsent(e.target.checked)}
               />
-              我同意上传完整游戏存档，包括我写的日记、授权小人记住的生活分享与共同活动记录。
+              我同意上传完整游戏存档，其中包括我写的日记、我让角色记住的话，以及共同活动的记录。
             </label>
           )}
           <p className="muted">

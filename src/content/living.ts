@@ -103,7 +103,7 @@ export interface HabitDefinition {
 export const habits: HabitDefinition[] = `
 晨起读两页|read|discipline|6|10|any|早晨读过的几页，让一天有了起点。
 睡前翻书|read|sensitivity|20|24|any|睡前留了一小段安静的阅读时间。
-周末去图书馆|read|curiosity|10|18|any|又在书架之间找到了一段自己的时间。
+周末去图书馆|read|curiosity|10|18|any|又去图书馆待了会儿，翻了几页书。
 做阅读摘录|read|discipline|0|24|any|把喜欢的句子留在笔记里。
 对照不同的书|read|openness|0|24|any|试着从两个角度看同一个问题。
 晨间拉伸|walk|discipline|6|10|any|走动之后，身体慢慢醒过来。
@@ -116,10 +116,10 @@ export const habits: HabitDefinition[] = `
 起床开窗|wash|openness|6|18|any|整理自己时，也让房间透了气。
 给植物浇水|garden|kindness|6|20|plant|又照看了一次窗边的绿色。
 检查土壤|garden|discipline|0|24|plant|没有急着添水，先看看泥土。
-记录新芽|garden|curiosity|0|24|plant|植物的一点变化被记了下来。
+记录新芽|garden|curiosity|0|24|plant|看见新芽了，在本子上记了一笔。
 给盆栽转向|garden|sensitivity|8|18|plant|给叶子换一个朝向阳光的角度。
 午后速写|create|creativity|12|18|creative|手边的一小张练习，留住了下午。
-夜间写片段|create|sensitivity|19|24|creative|夜里更容易听见自己的念头。
+夜间写片段|create|sensitivity|19|24|creative|夜里安静，正好把想到的那几句写下来。
 练习一个乐句|create|discipline|0|24|creative|重复练习，也会有微小的变化。
 整理创作草稿|create|discipline|0|24|creative|不满意的草稿也先留着。
 尝试新材料|create|openness|0|24|creative|允许自己做一次不熟练的尝试。
@@ -130,17 +130,17 @@ export const habits: HabitDefinition[] = `
 午后咖啡|coffee|extraversion|12|17|any|用一杯咖啡给下午留了停顿。
 慢慢喝热饮|coffee|sensitivity|8|22|any|这杯热饮没有急着喝完。
 工作前列清单|work|discipline|8|12|any|先理清小步骤，再动手。
-完成后检查|work|discipline|0|24|any|多检查一遍，发现一个可以改进的地方。
-向同行请教|work|openness|0|24|any|工作里仍有值得学习的东西。
+完成后检查|work|discipline|0|24|any|又查了一遍，发现有个地方还得改。
+向同行请教|work|openness|0|24|any|遇到不太会的事，就去问了做过的人。
 睡前放下屏幕|rest|discipline|20|24|any|让眼睛离开屏幕，安静一会儿。
 忙碌后发呆|rest|independence|0|24|any|什么也不安排的片刻，也很必要。
 听雨休息|rest|sensitivity|0|24|any|停下来，听见了房间以外的声音。
 做简单晚饭|eat|kindness|17|21|any|普通的一顿饭，照顾好今天的自己。
 按时吃早餐|eat|discipline|6|10|any|先吃一点东西，再开始忙碌。
-尝试新口味|eat|adventure|0|24|any|今天的饭菜里有一点新鲜感。
+尝试新口味|eat|adventure|0|24|any|今天吃了个平时不会点的口味。
 温习昨天的内容|study|discipline|0|24|any|回看旧问题，理解比昨天清楚一点。
 追问一个为什么|study|curiosity|0|24|any|一个疑问又引出了下一个问题。
-留一段游戏时间|play|independence|18|24|any|给自己留一点纯粹好玩的时间。
+留一段游戏时间|play|independence|18|24|any|晚上玩了会儿游戏。
 `
   .trim()
   .split('\n')
@@ -167,24 +167,24 @@ export interface SecretDefinition {
   end: string;
 }
 export const secrets: SecretDefinition[] = `
-悄悄练习的旋律|create|romance|28|最近在试着练一段旋律，还没准备好给别人听。|终于愿意把练过的旋律留下来。
+悄悄练习的旋律|create|romance|28|最近在试着练一段旋律，还没准备好给别人听。|把练了好几遍的那段旋律记下了。
 未寄出的信|create|sensitivity|35|写了一封信，寄不寄出还需要想想。|决定把信留作那段心情的见证。
 小小的摄影计划|walk|curiosity|21|想拍齐街道在不同光线里的样子。|完成了一组街道观察。
 偷偷准备的盆栽|garden|kindness|18|在照顾一株想送给朋友的植物。|植物长稳了，也把祝福送了出去。
-想尝试新职业|study|adventure|42|有时会查另一种职业的资料。|认真比较之后，给自己留下了新的学习方向。
+想尝试新职业|study|adventure|42|有时会查另一种职业的资料。|几种都看过了，挑了个想先学的。
 旧地图的标记|walk|curiosity|30|旧地图上有个地方一直想去看看。|终于走到标记的地点，发现它已经变了。
 不熟练的舞步|play|openness|21|偶尔会对着视频练习舞步。|不再那么在意自己是不是跳得好。
 匿名的短篇|create|independence|40|正在写一个暂时不署名的短篇。|完成了自己的匿名短篇。
-记忆中的味道|eat|sensitivity|18|想重新做出记忆里的一种味道。|尝试之后，接受味道与记忆可以不同。
+记忆中的味道|eat|sensitivity|18|想重新做出记忆里的一种味道。|成品和记得的不太一样，还是吃完了。
 收藏的一颗石头|walk|romance|14|有一颗普通石头，却记得捡到它的那一天。|给石头写下了来历。
 想修复的旧物|study|discipline|30|正在学怎么修好一个旧物件。|修补留下痕迹，也让物件继续使用。
 深夜的天文笔记|read|curiosity|35|最近在读星空的资料。|把观察整理成了一页星空笔记。
 暂未说出的道歉|socialize|kindness|28|想找合适的时候认真说声抱歉。|终于把想说的话表达清楚。
 未完成的画|create|creativity|45|有一张画改了很多次，还没完成。|决定给画留下一个不完美的结尾。
-给未来的存款|work|discipline|60|正在为一个还没成形的计划留一点积蓄。|把模糊的计划拆成了可以做的步骤。
-想换个生活节奏|rest|independence|30|最近在试着把生活安排得慢一点。|找到了能坚持的新节奏。
+给未来的存款|work|discipline|60|正在为一个还没成形的计划留一点积蓄。|算了算要存多少，先从第一笔攒起。
+想换个生活节奏|rest|independence|30|最近想少排几件事，试试看能不能歇歇。|试了几天，留下了做起来舒服的安排。
 悄悄读的诗集|read|romance|24|有几首诗，读的时候总会停很久。|把喜欢的句子抄在了扉页。
-担心失去的朋友|socialize|sensitivity|21|有点担心和熟悉的人慢慢走远。|主动问候之后，接受彼此也有自己的生活。
+担心失去的朋友|socialize|sensitivity|21|有点担心和熟悉的人慢慢走远。|发了句问候。聊了几句，知道对方最近也忙。
 旧梦想的小练习|study|openness|50|重新试了试以前放下的技能。|发现重新开始不必从证明自己开始。
 城市声音收藏|walk|creativity|32|想记住这座城市里容易忽略的声音。|整理出一段属于街区的声音印象。
 `
@@ -212,7 +212,7 @@ export interface NewsDefinition {
   effect: 'gathering' | 'repair' | 'opportunity' | 'season' | 'npc';
 }
 export const newsTemplates: NewsDefinition[] = `
-春季种子交换|公园开放了种子交换角，愿意照料植物的人可以参与。|park|garden|3|gathering
+春季种子交换|公园开了种子交换角。手头有种子，或者想领一袋，都可以过去。|park|garden|3|gathering
 夏夜散步会|天台组织晚风散步，居民可以在傍晚一起走走。|night|walk|2|gathering
 秋叶观察周|图书馆收集街区秋叶观察，欢迎带来自己的记录。|library|read|7|season
 冬季热饮角|咖啡馆添了热饮角，供经过的人歇脚。|cafe|coffee|5|season
@@ -230,7 +230,7 @@ export const newsTemplates: NewsDefinition[] = `
 社区写作桌|图书馆新增共享写作桌，居民可来整理短文。|library|create|6|opportunity
 便民补给台|便利店开设生活补给台，日用品选择增加。|shop|shop|4|opportunity
 植物诊疗桌|公园设立植物养护咨询桌。|park|garden|3|opportunity
-照片征集|社区征集街区照片，已完成的作品可以参加展示。|street|create|7|opportunity
+照片征集|社区征集街区照片，手上有拍好的照片，可以拿去参展。|street|create|7|opportunity
 小型演奏会|咖啡馆向居民开放短曲演奏时间。|cafe|create|4|opportunity
 午间读诗|图书馆举办不需准备的午间读诗。|library|read|2|gathering
 棋盘下午|咖啡馆摆出了公共棋盘。|cafe|play|3|gathering
@@ -289,7 +289,7 @@ newsTemplates.push(
 植物名牌整理|温室邀请居民一起核对名牌与登记册，也可以来读一读植物资料。|greenhouse|study|3|gathering
 温室玻璃检修|温室正在检查玻璃和通风窗，暂时关闭公共照料区域。|greenhouse|garden|2|repair
 旧物修补桌|工坊开放旧木料和布片练习桌，想学修补可以从最小的一步开始。|workshop|study|5|opportunity
-碎布拼贴会|工坊安排一次碎布拼贴活动，没缝过东西也可以先观察。|workshop|create|4|gathering
+碎布拼贴会|工坊安排一次碎布拼贴活动，没缝过也能来，先看看别人怎么下针。|workshop|create|4|gathering
 工具架维护|工坊整理并检修公用工具，这两天暂停开放练习。|workshop|create|2|repair
 周末食材桌|集市增加当季食材介绍桌，开放日可以来比较味道和做法。|market|eat|2|opportunity
 纸品交换小桌|集市本周末安排公开纸品交换桌，请只带适合分享的非私人物品。|market|shop|2|gathering
@@ -297,8 +297,8 @@ newsTemplates.push(
 剧场开放练习|纸灯小剧场本周安排公开练习时段，居民可以阅读台本或尝试道具制作。|theater|create|6|opportunity
 五分钟声音分享|剧场开启简短的声音分享，允许只说一句或安静旁听。|theater|socialize|3|gathering
 剧场灯具检修|剧场进行灯具检查，这几天先在其他地方练习或休息。|theater|rest|2|repair
-山坡星图桌|观测站摆出纸制星图，阴天也可以学习日期和方向，不承诺特殊天象。|observatory|study|6|opportunity
-傍晚天气记录会|山坡安排轻量天气观察，记录看到的云和风就可以，不需要准备设备。|observatory|walk|4|gathering
+山坡星图桌|观测站摆出纸制星图，阴天也能对着星图认日期和方向。|observatory|study|6|opportunity
+傍晚天气记录会|傍晚去山坡看看云和风，记下看到的就行。不用带观测设备。|observatory|walk|4|gathering
 观测站步道检修|通往观测站的公共步道需要检修，站点暂时关闭，晚间请改在街区活动。|observatory|walk|2|repair
 `
     .trim()

@@ -69,7 +69,7 @@ export function confirmShared(
   const own = a.independent
     ?.map((x) => `${activityNames[x.kind]} ${x.minutes} 个游戏分钟`)
     .join('、');
-  a.exchange = `你确认这次${a.label}进行了 ${minutes} 分钟。${own ? `我这边记录了：${own}。` : '这段时间没有新的模拟活动记录。'}各自的节奏都可以。`;
+  a.exchange = `这回${a.label}，你填了 ${minutes} 分钟。${own ? `我这边做的事：${own}。` : '这段没记下什么新鲜事。'}`;
 }
 
 export const sharedActions = [

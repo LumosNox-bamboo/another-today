@@ -67,7 +67,7 @@ export function Household({
     <div className="household-panel">
       <p className="muted">
         一个家，各自的今天。点击头像切换人物；安排最多 5
-        项行动，结束后恢复自主生活。精力或饱腹过低时会先照顾自己。
+        项安排。做完后，角色会自己决定接下来做什么。太累或太饿时，会先休息或吃饭。
       </p>
       <div className="household-roster" aria-label="家庭成员">
         {members.map((m) => {
@@ -172,7 +172,7 @@ export function Household({
       </div>
       <h3>家里的关系</h3>
       <p className="muted">
-        亲子、祖孙按「长辈 → 晚辈」设定。一起度过真实时间后，关系和回忆会慢慢变化。
+        选亲子或祖孙时，先选长辈，再选晚辈。家人相处久了，会有新的回忆，关系也会变。
       </p>
       {members
         .filter((m) => m.id !== w.household.active)

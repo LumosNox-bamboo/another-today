@@ -87,7 +87,7 @@ export function arcsTick(w: World) {
       const e = record(
         w,
         `${d.title} · 错过的时机`,
-        '生活继续向前，这次没有赶上后续安排。留下经历，不责怪任何人。',
+        '后面的安排没赶上，故事就记到这里。',
         '长线剧情',
         true,
         `${a.id}-missed`,

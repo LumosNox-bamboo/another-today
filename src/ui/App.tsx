@@ -273,7 +273,7 @@ export function App() {
     return (
       <div className="loading">
         <Leaf />
-        <h2>把今天慢慢打开…</h2>
+        <h2>正在打开存档…</h2>
       </div>
     );
   if (!w)
@@ -490,7 +490,7 @@ export function App() {
               <PageTitle
                 eyebrow="A PERSON, ALWAYS BECOMING"
                 title={`${w.character.name}的人物小笺`}
-                text="起点不是终点，性格会在日常里慢慢改变。"
+                text="日常经历会影响性格，点开可以看最近的变化。"
               />
               <CharacterEditor key={w.household.active} world={w} />
               <CareerPanel key={`career-${w.household.active}`} world={w} />
@@ -524,7 +524,7 @@ export function App() {
                       第 {w.character.careerLevel} 阶段 · 技能 {w.character.skill.toFixed(1)}
                     </dd>
                   </dl>
-                  <h3>慢慢靠近的愿望</h3>
+                  <h3>还想做的事</h3>
                   <p>{w.character.goal}</p>
                   <Meter
                     label={
@@ -576,7 +576,7 @@ export function App() {
                         </div>
                       ))
                   ) : (
-                    <Empty>改变还在酝酿。让生活先发生一点点。</Empty>
+                    <Empty>性格还没有变化。</Empty>
                   )}
                 </section>
               </div>
@@ -693,7 +693,7 @@ export function App() {
               <PageTitle
                 eyebrow="THINGS WORTH KEEPING"
                 title={`${w.character.name}的记忆小抽屉`}
-                text="小人的生活由事件留下痕迹。关于你的记忆，只来自你明确授权的分享。"
+                text="这里有角色记下的事。你自己的事只有点了保存才会出现在这里。"
               />
               <div className="profile-grid">
                 {(['player', 'character'] as const).map((subject) => (
@@ -705,7 +705,7 @@ export function App() {
                       <Empty>
                         {subject === 'player'
                           ? '还没有保存你的私人信息。聊天时可以主动选择“允许记住这条分享”。'
-                          : '属于今天的记忆，正在慢慢积累。'}
+                          : '今天还没有新的记忆。'}
                       </Empty>
                     ) : (
                       w.memories
@@ -754,8 +754,8 @@ export function App() {
             <>
               <PageTitle
                 eyebrow="A LIFE IN LITTLE CHAPTERS"
-                title="人生的慢慢长卷"
-                text="不是每一天都有转折，但每一个片刻都是真实发生过的。"
+                title="人生时间线"
+                text="按时间查看角色经历过的事。"
               />
               <CausalityView world={w} />
               <div className="history-layout">
@@ -792,7 +792,7 @@ export function App() {
                               ? `第 ${c.stage} / 4 个片刻 · ${w.decisions.some((d) => d.chainId === c.id) ? '等你聊聊' : `下一步不早于 ${dayKey(c.due)}`}`
                               : c.status === 'complete'
                                 ? '新的开始'
-                                : '按照自己的节奏结束'}
+                                : '先到这里'}
                           </small>
                         </div>
                       ))
@@ -862,7 +862,7 @@ export function App() {
           {!s.compact && (
             <footer className="page-footer">
               <Leaf size={13} />
-              <span>今天不必完美，也值得被记住。</span>
+              <span>《另一个今天》</span>
               <span>
                 游戏世界 {dayKey(w.time)} · 现实 {realDate(Date.now())}
               </span>
@@ -878,8 +878,8 @@ export function App() {
               <strong>{w.character.name}</strong>
               <p>
                 {aiReady(aiSettings)
-                  ? 'AI 陪伴 · 依据人物状态与真实记录'
-                  : '离线对话 · 依据真实模拟事件与已授权记忆'}
+                  ? 'AI 对话 · 使用角色近况和游戏记录'
+                  : '离线对话 · 使用游戏记录和你保存的记忆'}
               </p>
             </div>
           </div>
@@ -890,19 +890,17 @@ export function App() {
             }}
           >
             {!aiReady(aiSettings) && (
-              <div className="message character">
-                你回来啦。我正在{careerActivityLabel(w)}，今天也有自己的小小进度。你想聊什么？
-              </div>
+              <div className="message character">你来啦。我正忙着{careerActivityLabel(w)}呢。</div>
             )}
             {messages.map((m, i) => (
               <div className={`message ${m.role}`} key={i}>
                 {m.text}
-                {m.ai && <small>AI 表达 · 不写入人生事实</small>}
+                {m.ai && <small>AI 回复 · 不会改游戏记录</small>}
                 {m.status && <small role="status">{m.status} 已使用本地回复。</small>}
                 {m.remembered && (
                   <small>
                     <Check size={12} />
-                    已按你的授权保存记忆
+                    已存到「记忆」
                   </small>
                 )}
               </div>
@@ -1005,7 +1003,7 @@ export function App() {
               {selectedAnchor === 'bed'
                 ? '一张可以好好休息的床。今晚也会在这里睡个好觉。'
                 : selectedAnchor === 'kitchen'
-                  ? '熟悉的厨房。普通的饭菜，照顾普通的一天。'
+                  ? '厨房里有锅和碗，随时可以做点吃的。'
                   : '一张适合放空、阅读的沙发。'}
             </Empty>
           )}
@@ -1100,8 +1098,8 @@ function Welcome({
               .filter((e) => e.definition !== 'activity')
               .slice(-3)
               .map((e) => e.text)
-              .join(' ') || '按平常的节奏吃饭、休息，照顾好自己。'
-          : '这段时间很平静，生活按自己的节奏继续。'}
+              .join(' ') || '和平常一样，吃饭、休息。'
+          : '这段时间没发生什么特别的事。'}
         {r.skipped > 0 &&
           ` 离线补算上限之外的 ${(r.skipped / DAY).toFixed(1)} 个游戏日视作休整，没有推进游戏日期，也未产生收入或事件。`}
       </p>
@@ -1370,7 +1368,7 @@ function DiaryView({ world: w }: { world: World }) {
           </header>
           <div className="diary-line" />
           <h2>{playerDate.slice(5).replace('-', '月')}日 · 我的小小记录</h2>
-          <p className="diary-intro">只写下你真实提供的片刻。</p>
+          <p className="diary-intro">这是你的日记，想写什么都可以。</p>
           {editing ? (
             <textarea
               className="diary-editor"
@@ -1378,12 +1376,12 @@ function DiaryView({ world: w }: { world: World }) {
               maxLength={12000}
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
-              placeholder="今天发生了什么？从一件小事写起…"
+              placeholder="今天想记点什么？"
             />
           ) : saved?.text ? (
             <p className="diary-prose">{saved.text}</p>
           ) : (
-            <Empty>这页还是空白。可以自己写，也可以把已确认的分享整理成草稿。</Empty>
+            <Empty>这页还没写。可以自己写，也可以用已确认的记录起一份草稿。</Empty>
           )}
           <div className="button-row">
             {editing ? (
@@ -1478,11 +1476,11 @@ function DiaryView({ world: w }: { world: World }) {
             </select>
           </header>
           <div className="diary-line" />
-          <h2>{diary?.title || `${gameDate.slice(5).replace('-', '月')}日 · 还在继续的今天`}</h2>
+          <h2>{diary?.title || `${gameDate.slice(5).replace('-', '月')}日 · 今天`}</h2>
           <p className="diary-intro">
             {diary
-              ? `心情：${diary.mood} · 基于 ${diary.eventIds.length} 条实际事件`
-              : '每日结束时自动整理，每个游戏日只有一篇正式日记。'}
+              ? `心情：${diary.mood} · 记了 ${diary.eventIds.length} 件事`
+              : '这一天还没过完。结束后会整理成一篇日记。'}
           </p>
           {diary ? (
             <p className="diary-prose">{diary.body}</p>
@@ -1504,14 +1502,14 @@ function DiaryView({ world: w }: { world: World }) {
             label="听 TA 回顾这一天 · AI"
           />
           <div className="diary-signature">
-            慢慢来，今天也很好。
+            想记点什么，随时回来写。
             <br />
             <span>— {w.character.name}</span>
           </div>
         </section>
       </div>
       <p className="diary-footnote">
-        现实日期与游戏日期独立；加速模式下，一个现实日可能对应多个游戏日。
+        游戏和现实用各自的日期。开加速时，现实里的一天可能已经过了好几个游戏日。
       </p>
     </>
   );
@@ -1533,8 +1531,8 @@ function SettingsView({
     <>
       <PageTitle
         eyebrow="MAKE YOURSELF AT HOME"
-        title="按自己的节奏"
-        text="没有必须完成的任务，也没有必须赶上的今天。"
+        title="游戏设置"
+        text="时间、存档和声音都在这里设置。"
       />
       <div className="settings-grid">
         <AISettingsPanel />
@@ -1575,7 +1573,7 @@ function SettingsView({
             </select>
           </label>
           <p className="muted">
-            全部按固定步长计算，长段经历整理为逐日日记。超过上限的离线时段视作休整，不产生额外收入或重大变化。
+            离开久了，回来时可以按天翻日记。超过上限的那段时间算作休息，不会多算收入，也不会发生大事。
           </p>
           <label>
             建议参与方式
@@ -1592,11 +1590,11 @@ function SettingsView({
               <option value="important">重要事情询问</option>
             </select>
           </label>
-          <p className="muted">换工作、搬家和确认亲密关系始终等待你确认；不会因等待而停止世界。</p>
+          <p className="muted">换工作、搬家和确认亲密关系要等你同意。等的时候，游戏照常运行。</p>
           <div className="setting-row">
             <div>
-              <strong>想多看一段生活？</strong>
-              <p>立刻推进 6 个游戏小时，可多次使用。</p>
+              <strong>跳到 6 个游戏小时后</strong>
+              <p>每点一次，游戏就往后走 6 小时。</p>
             </div>
             <button
               onClick={() =>
@@ -1614,7 +1612,7 @@ function SettingsView({
           <h2>存档与声音</h2>
           <p className="muted">
             每 15
-            秒自动保存，重要操作立即保存。未启用云同步时，网页版进度只保存在当前浏览器。可导出存档备份或转移进度。桌面版使用校验、原子写入与上一版备份。
+            秒保存一次，重要操作会立刻保存。没开云同步时，网页进度只存在这个浏览器里。要备份或换设备，可以导出存档。桌面版还会留一份上一版的存档。
           </p>
           <div className="button-row">
             <button onClick={() => void persist()}>

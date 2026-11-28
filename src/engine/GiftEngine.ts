@@ -17,7 +17,7 @@ export function giveGift(w: World, id: string) {
   const e = record(
     w,
     `收到${d.name}`,
-    `你送来了${d.name}。${w.character.name}${reaction === '喜欢' ? '很喜欢，想找时间用一用。' : reaction === '想试试看' ? '还不太熟悉，愿意慢慢尝试。' : '暂时用不太上，但愿意保留这份心意。'}`,
+    `你送来了${d.name}。${w.character.name}${reaction === '喜欢' ? '挺喜欢，想找个时间试试。' : reaction === '想试试看' ? '还不会用，打算试一试。' : '现在用不上，先收起来了。'}`,
     '礼物收藏',
     true,
     d.id,
@@ -117,7 +117,7 @@ export function practiceInterests(w: World, activity: Activity) {
     const e = record(
       w,
       `越来越愿意${interest}`,
-      `在反复尝试之后，${interest}逐渐成为生活里愿意继续的一部分。`,
+      `试了好几回，发现还想接着学${interest}。`,
       '兴趣爱好',
       true,
       `interest-${interest}`,

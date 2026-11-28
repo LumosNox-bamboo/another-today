@@ -46,7 +46,7 @@ export function creationTick(w: World, activity: Activity) {
       .filter((e) => e.time >= c!.started && e.definition !== 'activity' && !e.npcId)
       .slice(-2);
     c.content =
-      `${sceneNames[w.activity.scene]}的日子。\n${own.map((e) => e.text).join('\n')}\n${w.character.traits.sensitivity > 65 ? '我想留下那些很轻、却没有消失的感觉。' : '把观察整理好，下次可以从这里继续。'}`.slice(
+      `${sceneNames[w.activity.scene]}的日子。\n${own.map((e) => e.text).join('\n')}\n${w.character.traits.sensitivity > 65 ? '这些事过几天怕就忘了，先记在这儿。' : '这些先理到这儿，下回接着写。'}`.slice(
         0,
         2000,
       );

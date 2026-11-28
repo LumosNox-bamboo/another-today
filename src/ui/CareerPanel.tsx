@@ -31,10 +31,10 @@ export function CareerPanel({ world: w }: { world: World }) {
         {t.daysOff
           .map((d) => ['周日', '周一', '周二', '周三', '周四', '周五', '周六'][d])
           .join('、')}
-        休息。吃饭、睡觉等急需仍优先。
+        休息。角色太饿或太困时会先去吃饭或睡觉。
       </p>
       <p>
-        实际完成 {Math.round(p?.minutes || 0)} 个游戏分钟 · 当前成果：
+        已做 {Math.round(p?.minutes || 0)} 游戏分钟 · 当前成果：
         {p?.stage ? t.stages[p.stage - 1] : '刚刚起步'}
       </p>
       <ol className="career-stages">
@@ -45,7 +45,7 @@ export function CareerPanel({ world: w }: { world: World }) {
         ))}
       </ol>
       <p className="muted">
-        阶段需要完成至少三种不同任务。工作中断不计入成果；学习阶段不等于毕业、录用或执业资格。
+        每个阶段至少要做完三种不同的任务。做到一半停下来的工作不计入进度。学习阶段只记录练习。毕业、录用和执业资格各有另外的要求。
       </p>
       <div className="trait-grid">
         {t.skills.map((name, i) => (
@@ -68,7 +68,7 @@ export function CareerPanel({ world: w }: { world: World }) {
           ))}
         </select>
       </label>
-      <p className="muted">选择会改变相关任务的出现权重，人物仍会练习其他能力。</p>
+      <p className="muted">选定方向后，相关任务会更常出现，其他任务也还会做。</p>
       <details>
         <summary>这条路线的日常内容</summary>
         {t.duties.map((d) => (
@@ -85,7 +85,7 @@ export function CareerPanel({ world: w }: { world: World }) {
         <summary>调整职业或专业</summary>
         <p>
           只调整{w.character.name}
-          。会停止当前活动并撤下待执行的工作、学习安排，其他生活行动保留；旧路线的经历与进度仍可回看。
+          。当前活动会结束，排好的工作和学习安排会撤下。其他安排和过去的进度都能照常查看。
         </p>
         <label>
           人物职业

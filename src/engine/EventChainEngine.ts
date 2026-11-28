@@ -32,7 +32,7 @@ export function advanceChains(w: World) {
         w.decisions.push({
           id: uid(w, 'decision'),
           title: d.title,
-          text: '这件小事走到了一个岔路口。鼓励迈出一步，还是按自己的节奏慢慢来？如果你暂时没空，三天后 TA 会自己决定。',
+          text: '你觉得现在就试试，还是再等等？三天里没选，角色会自己决定。',
           kind: 'chain',
           chainId: c.id,
           created: w.time,
@@ -72,7 +72,7 @@ export function resolveChain(w: World, id: string, encourage: boolean) {
   const positive = encourage && w.character.traits[d.trait] + random(w) * 50 > 45;
   const e = record(
     w,
-    `${d.title} · ${positive ? '新的开始' : '自己的节奏'}`,
+    `${d.title} · ${positive ? '决定试试' : '决定再等等'}`,
     positive ? d.positive : d.quiet,
     '连锁剧情',
     true,

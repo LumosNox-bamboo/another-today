@@ -1,14 +1,14 @@
 import { resident } from './HouseholdEngine';
 import { type World, uid, random, HOUR, realDate, sceneNames, activityNames } from './model';
 const gentle = [
-  '不必把每一分钟都填满，留一点空白也很好。',
-  '今天的小纸条没有待办，只有一句：记得伸个懒腰。',
-  '如果这会儿有点累，就把下一步缩小一点。',
-  '有些日子适合往前走，有些日子适合坐一会儿。',
-  '这张纸很小，装不下整个世界，倒是刚好放得下一声你好。',
-  '给今天留一个不需要表现很好的角落吧。',
-  '我把句号画成了小太阳。看，连标点也能休个假。',
-  '不用回复这张纸条，去过你的今天就好。',
+  '发会儿呆也挺好。',
+  '看到这张纸的时候，记得伸个懒腰。',
+  '忙的话晚点看也行。',
+  '想坐一会儿就坐会儿。',
+  '纸就这么大，先打个招呼。',
+  '没什么大事，就是想说声嗨。',
+  '我把句号画成太阳了。你认得出来吗？',
+  '不用回。有空再聊。',
 ];
 export function scheduleNote(w: World, now: number) {
   const s = w.living.notifications;
@@ -40,28 +40,28 @@ export function scheduleNote(w: World, now: number) {
   const styles = [
     {
       weight: traits.discipline,
-      text: '我喜欢把事情一件件做完。不过今天没做完的，也可以留给明天。',
+      text: '没做完的先记下来，明天接着弄。',
     },
-    { weight: traits.extraversion, text: '嘿，给你递张小纸条！突然想跟你打个招呼，有空再聊呀。' },
+    { weight: traits.extraversion, text: '嗨！有空来聊两句呀。' },
     {
       weight: 100 - traits.extraversion,
-      text: '有些话写下来比说出来容易。安静地给你留一句：今天也好。',
+      text: '写下来容易点。嗯……就是想跟你打个招呼。',
     },
     {
       weight: traits.curiosity,
-      text: '我总忍不住想问为什么。你最近有没有遇到一件想弄明白的小事？',
+      text: '我遇到不懂的事就想查。你也会吗？',
     },
     {
       weight: traits.romance,
-      text: '要是今天有一个颜色，我想慢慢挑。也给你的今天留一点好看的空白。',
+      text: '要给今天挑个颜色，你挑什么？我还没想好。',
     },
     {
       weight: traits.independence,
-      text: '我先按自己的节奏过今天。你也照你的来，不必为了陪我打乱计划。',
+      text: '你忙你的。咱们有空再碰头。',
     },
     {
       weight: traits.creativity,
-      text: '想在纸条边上画点什么，又觉得留白也不错。这算不算一幅极简作品？',
+      text: '本来想在边上画两笔，算了，这张纸太小。',
     },
   ];
   let pick = random(w) * styles.reduce((sum, style) => sum + style.weight, 0);
@@ -72,9 +72,9 @@ export function scheduleNote(w: World, now: number) {
   const roll = random(w);
   const text =
     recent && roll < 0.5
-      ? `想把这件小事写给你：${recent.text} ${voice}`
+      ? `${recent.text}\n\n${voice}`
       : roll < 0.75
-        ? `我这会儿在${sceneNames[sender.activity.scene]}${activityNames[sender.activity.kind]}。${sender.needs.energy < 30 ? '有些累了，接下来想休息一下。' : voice}`
+        ? `我在${sceneNames[sender.activity.scene]}${activityNames[sender.activity.kind]}。${sender.needs.energy < 30 ? '有点累，等会儿想歇一下。' : voice}`
         : voice;
   w.notes.push({
     id: uid(w, 'note'),

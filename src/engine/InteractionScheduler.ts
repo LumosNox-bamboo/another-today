@@ -56,10 +56,10 @@ export function scheduleInteraction(w: World, now: number) {
     ? `${voice(['有件事想与你分享：', '这件事让我挺想记下来：', '有空时，想和你聊聊这件事：'])}${recent.text}`
     : linked?.text ||
       (advice
-        ? `有个想法还在考虑：${advice.text}。你有空时，可以在今天页面给我建议；我会继续自己的生活。`
+        ? `我还在想这件事：${advice.text}。你有想法的话，可以在「今天」里告诉我。`
         : fact
-          ? `${voice(['最近记下了一件小事：', '翻看记录，想起这件事：', '想给你留一句生活见闻：'])}${fact.text} 有空时可以一起聊聊。`
-          : `我现在在${sceneNames[w.activity.scene]}${activityNames[w.activity.kind]}。${w.needs.stress > 55 ? '打算留一点时间休息。' : '你有空时，欢迎来看看。'}`);
+          ? `${voice(['跟你说件事：', '刚翻到这一条：', '我记了这么一件事：'])}${fact.text} 改天聊。`
+          : `我现在在${sceneNames[w.activity.scene]}${activityNames[w.activity.kind]}。${w.needs.stress > 55 ? '等会儿想歇会儿。' : '有空来看看呀。'}`);
   const source = recent?.id || linked?.source || advice?.id || fact?.id || `hello-${date}`;
   if (seen(source) && !linked) return;
   l.interactions.push({

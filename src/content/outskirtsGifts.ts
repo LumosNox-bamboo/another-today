@@ -88,7 +88,7 @@ export const outskirtsGifts: GiftDefinition[] = [
     'rest',
     'independence',
     'riverside',
-    '找到一处允许停留的地方坐下，给今天留了一段不赶路的时间。',
+    '找了个能坐的地方歇一会儿，不急着往前走。',
   ],
   [
     'paper-mobile',
@@ -148,7 +148,7 @@ export const outskirtsGifts: GiftDefinition[] = [
     'eat',
     'kindness',
     'market',
-    '把真正试过的搭配写成一张卡，没成功的部分也认真保留。',
+    '试过的搭配都抄在卡片上，连不好吃的那几种也记了。',
   ],
   [
     'shaker',
@@ -158,7 +158,7 @@ export const outskirtsGifts: GiftDefinition[] = [
     'create',
     'openness',
     'theater',
-    '试着只用一个简单节拍伴奏，发现留白也能让音乐舒服。',
+    '伴奏只用了一个简单的节拍。有几拍没敲，听着反倒舒服。',
   ],
   [
     'chime',
@@ -228,7 +228,7 @@ export const outskirtsGifts: GiftDefinition[] = [
     'read',
     'romance',
     'theater',
-    '重新整理已经有来历的纸片，给每一张写上真正记得的日期。',
+    '把旧纸片重新理了一遍。哪张还记得日期，就在背面写上。',
   ],
   [
     'seed-viewer',
@@ -298,7 +298,7 @@ export const outskirtsGifts: GiftDefinition[] = [
     'create',
     'sensitivity',
     'observatory',
-    '写下这一段日子真正想说的话，折好放进信封，不急着给它一个收信人。',
+    '把最近想说的话写下来，折好塞进信封。信封上暂时没写名字。',
   ],
 ].map(([id, name, category, interest, activity, trait, scene, followUp]) => ({
   id: `gift-out-${id}`,

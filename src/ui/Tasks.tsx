@@ -55,14 +55,14 @@ export function Tasks({
       </form>
       {error && <p role="alert">{error}</p>}
       <h3>待完成 · {pending.length}</h3>
-      {!pending.length && <p className="muted">还没有待办，写下一件小事吧。</p>}
+      {!pending.length && <p className="muted">还没有待办。</p>}
       {pending.map((t) => (
         <article className="task-row" key={t.id}>
           <strong>{t.title}</strong>
           <small>{new Date(t.createdAt).toLocaleDateString()} 记下</small>
           {confirmId === t.id ? (
             <div>
-              <p>确认这件现实任务已经完成？确认后会保存记录并发放一次随机奖励。</p>
+              <p>这件事做完了吗？确认后会记下来，并发一次随机奖励。</p>
               <div className="button-row">
                 <button
                   onClick={() => {

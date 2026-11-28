@@ -23,7 +23,7 @@ export const defaultCharacter: Character = {
   interest: '阅读',
   goal: '出版一本属于自己的书',
   goalProgress: 0,
-  hiddenWish: '希望有人真正理解自己的作品',
+  hiddenWish: '想让别人看懂自己做的东西',
   hair: '#493631',
   outfit: '#c48362',
   skin: '#efbc94',
@@ -108,7 +108,7 @@ export function createWorld(
       {
         id: 'plant',
         name: '窗边的绿萝',
-        description: '搬进来时带来的小植物。它和你一起慢慢长大。',
+        description: '搬家时顺手带来的小盆栽。',
         acquired: t,
         source: '入住',
         uses: 0,

@@ -295,7 +295,7 @@ describe('player facts and privacy', () => {
     returnFocus(w, NOW + 50 * MINUTE);
     expect(w.playerActivities[0].confirmedMinutes).toBeUndefined();
     const draft = playerDraft(w, new Date(NOW).toLocaleDateString('en-CA'));
-    expect(draft).toContain('实际活动时长未确认');
+    expect(draft).toContain('实际做了多久还没填');
     expect(draft).not.toContain('学习了50分钟');
   });
   it('preserves explicitly confirmed activity notes', () => {
@@ -304,7 +304,9 @@ describe('player facts and privacy', () => {
     returnFocus(w, NOW + 50 * MINUTE);
     w.playerActivities[0].confirmedMinutes = 20;
     w.playerActivities[0].note = '复习了英语单词';
-    expect(playerDraft(w, new Date(NOW).toLocaleDateString('en-CA'))).toContain('实际20分钟');
+    expect(playerDraft(w, new Date(NOW).toLocaleDateString('en-CA'))).toContain(
+      '我确认做了 20 分钟',
+    );
   });
   it('rejects impossible or incompatible imported saves', () => {
     const w = fresh();

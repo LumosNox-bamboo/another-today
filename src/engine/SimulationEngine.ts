@@ -431,7 +431,7 @@ export function resolveDecision(w: World, id: string, choice: 'yes' | 'no' | 'se
       !w.living.npcBonds.some((b) => b.status === '恋人' && (b.a === n.id || b.b === n.id))
     ) {
       n.relation.type = '恋人';
-      text = `向${n.name}表达了心意，对方也愿意试着一起走一段。`;
+      text = `向${n.name}表白了。对方也愿意试着交往。`;
     } else
       text = yes
         ? `${n.name}更愿意保持友谊。坦诚之后，也尊重这份选择。`

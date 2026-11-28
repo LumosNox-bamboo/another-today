@@ -20,7 +20,7 @@ export function FocusCompanion({ world: w }: { world: World }) {
       <p>
         {w.settings.speed === 0
           ? '游戏世界已暂停，人物会等待恢复；现实番茄钟继续计时。'
-          : '画面随人物真实活动更新。你们不必使用相同的时间节奏。'}
+          : '画面会跟着角色正在做的事变。你忙你的就行。'}
       </p>
       <label>
         邀请一起做什么
@@ -54,7 +54,7 @@ export function FocusCompanion({ world: w }: { world: World }) {
       </button>
       {error && <p role="alert">{error}</p>}
       <p className="muted">
-        可以用上方「主控人物」切换，再邀请其他成员。邀请进入行动队列；饥饿或疲惫时 TA 会先照顾自己。
+        想换个角色陪你，可以在上面切换「主控人物」再邀请。角色会把邀请排进日程，太饿或太累时会先吃饭或休息。
       </p>
       {(active?.invitations || []).map((i) => (
         <div key={i.residentId} className="soft-note">
@@ -64,7 +64,7 @@ export function FocusCompanion({ world: w }: { world: World }) {
           </strong>
           <p>
             {i.independent.length
-              ? `实际经历：${i.independent.map((e) => `${activityNames[e.kind]} ${e.minutes} 分钟`).join('、')}`
+              ? `这段时间做了：${i.independent.map((e) => `${activityNames[e.kind]} ${e.minutes} 分钟`).join('、')}`
               : '已加入安排，还没有新的模拟活动记录。'}
           </p>
         </div>

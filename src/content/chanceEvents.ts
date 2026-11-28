@@ -63,7 +63,13 @@ const rows: [string, string, string, Activity[], Scene[], Trait, EventOutcome[]]
     ['apartment', 'workshop'],
     'creativity',
     [
-      outcome('另开一页大胆试了试，意外的组合带来一点新鲜感。', 'creativity', true, 5, -1),
+      outcome(
+        '另开一页，把平时不用在一起的东西摆到了一块。效果还挺有意思。',
+        'creativity',
+        true,
+        5,
+        -1,
+      ),
       outcome('把新念头记在旁边，先完成原来的一小段，免得越改越散。', 'discipline', true, 3, -2),
       outcome('试过后发现暂时接不上，把试稿留下，今天先停在这里。', 'openness', true, 0, 2),
     ],
@@ -71,7 +77,7 @@ const rows: [string, string, string, Activity[], Scene[], Trait, EventOutcome[]]
   [
     'routine',
     '临时空出来的一段时间',
-    '原定的小事提前做完，日程里多出了一小段空白。',
+    '手上的几件事提前做完了，离下一件还有一会儿。',
     ['rest'],
     ['apartment'],
     'independence',
@@ -79,7 +85,7 @@ const rows: [string, string, string, Activity[], Scene[], Trait, EventOutcome[]]
       outcome('没有立刻填满空白，安静坐了一会儿，享受不用赶的感觉。', 'independence', true, 3, -4),
       outcome('顺手整理了明天要用的东西，给自己省下一点准备时间。', 'discipline', true, 3, -2),
       outcome(
-        '原本想做很多事，最后只挑了一件有趣的小事想了想，也挺满足。',
+        '本来想把这段时间排满。挑了一件有意思的，剩下的没再安排。',
         'discipline',
         false,
         2,
@@ -140,7 +146,7 @@ const rows: [string, string, string, Activity[], Scene[], Trait, EventOutcome[]]
     'openness',
     [
       outcome('找一处避风的位置，看了一会儿树叶被吹动的样子。', 'romance', true, 4, -2),
-      outcome('缩短了这次散步，沿熟悉的路线返回，照顾好自己的体力。', 'discipline', true, 2, -2),
+      outcome('今天走一小圈就够了，掉头从熟悉的路回去。', 'discipline', true, 2, -2),
       outcome(
         '原本兴致很高，这阵风让人有点扫兴。放慢脚步后也渐渐缓了过来。',
         'sensitivity',
@@ -172,7 +178,7 @@ const rows: [string, string, string, Activity[], Scene[], Trait, EventOutcome[]]
   [
     'work',
     '任务之间的小空隙',
-    '工作告一段落，下一件事开始前还有一点余裕。',
+    '刚忙完手头的活，下一个安排还没到。',
     ['work'],
     ['office', 'apartment', 'cafe', 'shop'],
     'discipline',
@@ -216,7 +222,13 @@ for (const [id, title, description, trait, outcomes] of [
     'extraversion',
     [
       outcome('多问了对方一句理由，发现分歧没有想象中那么大。', 'kindness', true, 4, -2),
-      outcome('清楚说出了自己的看法，也给对方保留不同意见的空间。', 'independence', true, 3, 0),
+      outcome(
+        '说完自己怎么想，又听对方说了几句。两人还是没完全说到一块儿。',
+        'independence',
+        true,
+        3,
+        0,
+      ),
       outcome('一时没找到合适的话，有点在意自己的表达，决定先听一听。', 'sensitivity', true, -1, 2),
     ],
   ],
@@ -243,7 +255,7 @@ for (const [id, title, description, trait, outcomes] of [
     '和{npc}聊着聊着，两个人都停了一会儿。',
     'extraversion',
     [
-      outcome('想起一个轻松的小话题，试着问了一句，交流又接了起来。', 'extraversion', true, 4, -1),
+      outcome('想到另一件好聊的事，顺口问了句，两人又聊起来了。', 'extraversion', true, 4, -1),
       outcome('没有急着填满沉默。能一起安静坐着，也不觉得尴尬。', 'extraversion', false, 3, -3),
       outcome(
         '有一瞬担心是不是自己说错了什么，缓了缓，没有急着替对方下结论。',

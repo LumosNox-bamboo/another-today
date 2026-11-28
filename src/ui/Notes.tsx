@@ -10,8 +10,8 @@ export function Notes({ world: w }: { world: World }) {
     .reverse();
   return (
     <section aria-label="人物纸条">
-      <p>{w.character.name}留给你的纸条。不用回复，也不用每天来收。</p>
-      {!notes.length && <p>信箱还空着。TA 会在白天偶尔留下纸条；专注和免打扰时不会打扰你。</p>}
+      <p>{w.character.name}给你写的纸条，想起来再看就行。</p>
+      {!notes.length && <p>信箱还是空的。白天偶尔会收到纸条，专注或开着免打扰时不会弹出来。</p>}
       {notes.map((n) => (
         <article className="little-note" key={n.id}>
           <strong>{n.author}写给你</strong>

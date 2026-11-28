@@ -13,20 +13,20 @@ export function reply(w: World, input: string): string {
     lines[(w.companion.conversations + offset) % lines.length];
   const intro = t.extraversion < 35 ? '嗯，我在。' : say(dialogue.greeting);
   if (/不要记|别记住|别保存/.test(s))
-    return '好，这条消息不会写入长期记忆。聊天窗口的内容只在本次打开时保留；以前授权的记忆可以在「记忆」中逐条删除。';
+    return '好，这句我不记。关掉聊天窗口就看不到了。以前保存过的内容，可以到「记忆」里一条条删。';
   const contextual = lifeReply(w, s);
   if (contextual) return contextual;
   if (/你.*(今天|做了|干了|最近)|发生|经历/.test(s)) {
     const es = w.events.filter((e) => e.definition !== 'activity').slice(-3);
     return es.length
       ? `${intro} ${es.map((e) => `${gameTime(e.time)}，${e.text}`).join(' ')} 我现在在${activityNames[w.activity.kind]}。`
-      : `${intro} 我现在在${activityNames[w.activity.kind]}，暂时没有特别的事情。`;
+      : `${intro} 我现在在${activityNames[w.activity.kind]}，今天还没什么特别的事。`;
   }
   if (/记得|记住|了解我/.test(s)) {
     const memories = w.memories.filter((m) => m.subject === 'player').slice(-3);
     return memories.length
-      ? `你明确让我保留的内容是：${memories.map((m) => `“${m.content}”`).join('；')}。如果有变化，可以在记忆里删掉。`
-      : '我还没有保存关于你的长期记忆。你愿意时，可以选择把某条分享保存下来。';
+      ? `你让我记过这些：${memories.map((m) => `“${m.content}”`).join('；')}。想删的话，到「记忆」里就能删。`
+      : '这儿还没存过你的事。哪句想留着，可以自己选。';
   }
   if (/没通过|没有通过|未通过|失败|没完成|没有完成|没学会/.test(s)) return say(dialogue.failure);
   if (/难过|累|焦虑|烦|失落|压力|不开心/.test(s))
@@ -38,12 +38,12 @@ export function reply(w: World, input: string): string {
   if (/谢谢|多谢/.test(s)) return say(dialogue.thanks);
   if (/你好|早安|回来/.test(s))
     return `${intro} 我正在${activityNames[w.activity.kind]}。${say([
-      '你想说说自己的今天，还是听听我的小事？',
-      '不用急着找话题，待一会儿也很好。',
-      '要不要看看我最近记下的见闻？',
+      '想聊聊你今天做了什么吗？也可以先听我说。',
+      '一时想不到聊什么，就坐会儿。',
+      '要看看我这几天记了什么吗？',
     ])}`;
   if (/学|读书|阅读/.test(s))
-    return '听到你的学习计划了。需要的话，可以打开「任务与计划」记录待办或使用番茄钟；回来后，再由你确认实际做了什么。';
+    return '要读书？可以在「任务与计划」里写下来，也可以开个番茄钟。回来再填自己做了什么。';
   return say(dialogue.listening);
 }
 export { startShared as startFocus, returnShared as returnFocus } from './SharedActivityEngine';

@@ -235,7 +235,7 @@ export function GameStage({
                   .slice(0, 3)
                   .map((n) => n.name)
                   .join('、')}也在这里`
-              : '此刻这里很安静'}
+              : '这会儿没遇见别人'}
           </small>
         )}
         {destination && (
@@ -311,7 +311,7 @@ export function GameStage({
           <span className="moment-seal">小镇来信</span>
           <span>
             <strong>{recent?.title || '日子刚刚开始'}</strong>
-            <small>{recent?.text || '看看小屋，认识邻居，让故事慢慢发生。'}</small>
+            <small>{recent?.text || '最近没有新消息。'}</small>
           </span>
           <span className="moment-count">
             {w.decisions.length

@@ -323,8 +323,8 @@ export function familyTick(w: World) {
     b.warmth = clamp(b.warmth + (friction ? 0 : 2));
     b.conflict = clamp(b.conflict + (friction ? 1 : -1));
     const text = friction
-      ? `${a.character.name}和${c.character.name}在${sceneNames[a.activity.scene]}碰到一起，因为小事有些意见不合，后来各自缓了缓。`
-      : `${a.character.name}和${c.character.name}在${sceneNames[a.activity.scene]}一起${activityNames[a.activity.kind]}，聊起今天的小事。`;
+      ? `${a.character.name}和${c.character.name}在${sceneNames[a.activity.scene]}遇见了。聊着聊着有了点分歧，两人就停下来说别的了。`
+      : `${a.character.name}和${c.character.name}在${sceneNames[a.activity.scene]}一起${activityNames[a.activity.kind]}，顺便聊了两句。`;
     for (const id of [b.a, b.b]) {
       selectResident(w, id);
       w.needs.social = clamp(w.needs.social - (friction ? 3 : 10));

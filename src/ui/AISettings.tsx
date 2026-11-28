@@ -46,7 +46,7 @@ export function AISettingsPanel() {
   return (
     <section className="card full ai-settings" aria-label="可选 AI 陪伴设置">
       <h2>可选 AI 陪伴</h2>
-      <p>开启后，聊天和生活分享会更丰富。不配置也可以完整游玩；连接失败时继续使用本地内容。</p>
+      <p>开启后，角色可以用 AI 聊天、写纸条。关着也能玩完整的游戏，连不上时会用游戏自带的内容。</p>
       <p className="muted">
         使用你自己的 OpenAI 兼容 Chat Completions
         服务，费用由该服务计收。服务须支持浏览器跨域调用（CORS）。

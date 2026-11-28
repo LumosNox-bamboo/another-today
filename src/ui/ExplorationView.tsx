@@ -91,7 +91,7 @@ export function ExplorationView({ world: w }: { world: World }) {
       <section className="card exploration-intro">
         <div>
           <div className="eyebrow">A LITTLE FURTHER FROM HOME</div>
-          <h2>走远一点，也可以慢慢来</h2>
+          <h2>去哪儿走走？</h2>
           <p>
             沿着熟悉的街道，小世界又多了六处去处。TA
             会根据兴趣、作息和正在发生的事情自己出门。你也可以留一句建议，等 TA 有空再去。
@@ -163,7 +163,7 @@ export function ExplorationView({ world: w }: { world: World }) {
                     }
                   >
                     {pending?.scene === d.scene && pending.until > w.time
-                      ? '已留下建议'
+                      ? '已经建议过了'
                       : '建议有空去看看'}
                   </button>
                 </div>
@@ -181,7 +181,7 @@ export function ExplorationView({ world: w }: { world: World }) {
           </span>
         </h2>
         <p className="muted">
-          有些是观察，有些是亲手做的小东西。只有真正到访并完成相关活动，才会留下一页。一天慢慢记一点就够了。
+          去过一个地方，做完相关活动，就能在这里翻到当时记下的见闻或做的小东西。
         </p>
         {found.length ? (
           <div className="discovery-grid">
@@ -235,14 +235,14 @@ export function ExplorationView({ world: w }: { world: World }) {
           <p>
             {w.activity.scene === selected.scene
               ? `${w.character.name}正在这里${activityNames[w.activity.kind]}。`
-              : '现在只是看看这里，TA 仍在按自己的节奏生活。'}
+              : '你在看地图。角色还在做原来的事。'}
           </p>
           <p>{selected.description}</p>
           <button
             onClick={() =>
               mutate((x) => {
                 suggestDestination(x, selected.scene);
-                notify('已经留下建议，不会打断 TA 当前的活动。');
+                notify('已经告诉角色了。等手上的事忙完，角色再决定去不去。');
               })
             }
           >

@@ -98,7 +98,7 @@ export function LivingSettings({ world: w }: { world: World }) {
       <h2>交流与季节</h2>
       <p className="muted">
         普通交流每天最多 1–3
-        次；重要分享也计入每日总上限。专注和免打扰期间保持安静。不回应不会扣好感。
+        次，重要分享也算在里面。开着专注或免打扰时，消息会安静地等着。跳过消息不会扣好感。
       </p>
       <div className="form-grid">
         <label className="check">
@@ -184,7 +184,7 @@ export function CausalityView({ world: w }: { world: World }) {
   return (
     <section className="card">
       <h2>一件事，怎样走到这里</h2>
-      <p className="muted">选择真实发生的重要片刻，回看它的起因和留下的记忆。</p>
+      <p className="muted">点一件大事，就能看见它怎么开始、后来又发生了什么。</p>
       <label>
         回溯事件
         <select value={selected} onChange={(e) => setSelected(e.target.value)}>
@@ -279,7 +279,7 @@ export function LivingWorld({
       <div className="page-heading">
         <div>
           <div className="eyebrow">THE WORLD KEEPS LIVING</div>
-          <h1>街区还在慢慢变化</h1>
+          <h1>街区近况</h1>
           <p>
             {w.living.calendar.season} · {w.living.calendar.date || dayKey(w.time)} ·
             每个人都有自己的日子。
@@ -358,7 +358,7 @@ export function LivingWorld({
                   </article>
                 ))
             ) : (
-              <Empty>有适合分享的事情时，TA 会在不打扰你的时候提起。</Empty>
+              <Empty>现在还没有新消息。</Empty>
             )}
           </section>
           <section className="card">
@@ -373,7 +373,7 @@ export function LivingWorld({
                       {a.label} ·{' '}
                       {a.confirmedMinutes === undefined ? '尚未确认' : `${a.confirmedMinutes} 分钟`}
                     </h3>
-                    <p>{a.exchange || '等你愿意时，再说说实际做了什么。'}</p>
+                    <p>{a.exchange || '回来以后，想填再填。'}</p>
                     {sharedAIContext(w, a) && (
                       <AIMoment
                         world={w}
@@ -417,7 +417,7 @@ export function LivingWorld({
           />
 
           <section className="card">
-            <h2>送一份小小心意</h2>
+            <h2>送礼物</h2>
             <p className="muted">
               不需要连续送礼。TA 会有自己的喜好，也可能珍惜一件暂时用不上的物品。
             </p>
@@ -495,8 +495,7 @@ export function LivingWorld({
                   <article className="living-entry" key={c.id}>
                     <h3>{c.title}</h3>
                     <p>
-                      {c.kind} ·{' '}
-                      {c.completed ? '已经完成' : `慢慢创作中 ${Math.round(c.progress)}%`}
+                      {c.kind} · {c.completed ? '已完成' : `进度 ${Math.round(c.progress)}%`}
                       {c.exhibited ? ' · 曾向居民展示' : ''}
                     </p>
                     {c.completed && (
@@ -508,7 +507,7 @@ export function LivingWorld({
                   </article>
                 ))
             ) : (
-              <Empty>作品需要几次实际创作才能完成。礼物、兴趣和性格会影响 TA 是否愿意动笔。</Empty>
+              <Empty>角色要做几次才能完成一件作品。性格、兴趣和收到的礼物会影响做什么。</Empty>
             )}
           </section>
         </div>
@@ -521,7 +520,7 @@ export function LivingWorld({
               const status = {
                 active: '正在展开',
                 paused: '暂时停一停',
-                complete: '已留下结局',
+                complete: '已结束',
                 missed: '错过了时机',
                 ended: '提前结束',
               }[a.status];
@@ -552,7 +551,7 @@ export function LivingWorld({
                               {d.choices?.[0] || '建议试一试'}
                             </button>
                             <button onClick={() => mutate((x) => chooseArc(x, a.id, 'quiet'))}>
-                              {d.choices?.[1] || '建议慢慢来'}
+                              {d.choices?.[1] || '建议先等等'}
                             </button>
                           </div>
                           {a.choice && <p>已记下你的建议。</p>}

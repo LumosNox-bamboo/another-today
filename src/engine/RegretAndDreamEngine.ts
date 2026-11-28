@@ -17,7 +17,7 @@ export function changeDream(w: World, id: string, resume: boolean) {
   const e = record(
     w,
     resume ? '愿意再试一次' : '暂时放下一个愿望',
-    `${d.title}。${resume ? '从小步骤重新开始。' : '这段经历仍然有意义，也可以以后再回来。'}`,
+    `${d.title}。${resume ? '先拣最容易的一点做起来。' : '先搁着。以后还想做的话，再翻出来。'}`,
     '愿望遗憾',
     true,
     'dream-change',
@@ -70,7 +70,7 @@ export function dreamsTick(w: World, activity: Activity) {
       const e = record(
         w,
         '回看暂时放下的事',
-        `想起「${d.title}」，也许以后可以换一种方式接近它。`,
+        `想起「${d.title}」，说不定哪天还能换个办法再试。`,
         '愿望遗憾',
         true,
         'regret',
