@@ -623,6 +623,72 @@ test('global control switches across pages and dialogs; task points redeem real 
   });
 });
 
+test('the kitchen story calls only when asked and lets players sit quietly or leave', async ({
+  page,
+}) => {
+  const world = createWorld();
+  world.settings.speed = 0;
+  await page.addInitScript(
+    (save) => localStorage.setItem('another-today', save),
+    JSON.stringify(world),
+  );
+  await page.goto('./');
+
+  const notesButton = page.getByRole('button', { name: /^小纸条/ });
+  const mailbox = page.getByRole('dialog', { name: '小纸条', exact: true });
+  const story = page.getByRole('dialog', { name: '晚晚和小满的一天' });
+  const openStory = () =>
+    mailbox.getByRole('button', { name: '晚晚和小满的一天', exact: true }).click();
+  const choose = (name: string) => story.getByRole('button', { name, exact: true }).click();
+  const readSave = () =>
+    page.evaluate(() => {
+      const { household, diaries } = JSON.parse(localStorage.getItem('another-today')!) as World;
+      return { people: household.members.map((person) => person.id), diaries };
+    });
+  const lunchCall = story.getByText('面好了，要不要来一碗？', { exact: true });
+  const eveningCall = story.getByText('晚晚，能听见了！要不要过来？', { exact: true });
+
+  await expect(notesButton).toBeVisible();
+  const originalSave = await readSave();
+  await expect(story).toBeHidden();
+  await notesButton.click();
+  await openStory();
+  await choose('拿起来看看');
+  await choose('把纸条放回去');
+  await expect(story.getByRole('heading', { name: '从图书馆回来' })).toBeVisible();
+  await expect(lunchCall).toBeHidden();
+  await choose('去厨房看看');
+  await choose('坐一会儿');
+  await expect(story.getByText(/小满给晚晚腾了个地方/)).toBeVisible();
+  await choose('再坐会儿');
+  await expect(story.getByText('小满又翻了一页。水开了，她起来关火。')).toBeVisible();
+  await choose('喝完茶就回去');
+  await expect(story.getByRole('heading', { name: '收音机响了' })).toBeVisible();
+  await expect(eveningCall).toBeHidden();
+  await choose('接着看书');
+  await expect(story.getByText('中午在厨房坐了会儿，外面一直在下雨。')).toBeVisible();
+  await expect(story.getByText(/和小满听完了一首歌/)).toBeHidden();
+
+  await choose('从头再看');
+  await choose('拿起来看看');
+  await choose('面好了叫我');
+  await expect(lunchCall).toBeVisible();
+  await choose('一起吃');
+  await choose('收音机修得怎么样了？');
+  await choose('回到小纸条');
+  await openStory();
+  await choose('回去看书');
+  await expect(eveningCall).toBeHidden();
+  await choose('回到上一幕');
+  await choose('晚上能听了就叫我');
+  await expect(eveningCall).toBeVisible();
+  await choose('搬把椅子过去');
+  await choose('去写日记');
+  await expect(story.getByText('中午吃了小满煮的番茄面。加一点醋刚好。')).toBeVisible();
+  await expect(story.getByText(/和小满听完了一首歌/)).toBeVisible();
+  expect(await readSave()).toEqual(originalSave);
+});
+
 test('focus keeps a live scene and invites independent residents without ending the real timer', async ({
   page,
 }) => {

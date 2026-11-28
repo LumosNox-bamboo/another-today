@@ -11,11 +11,13 @@ export function Modal({
   children,
   onClose,
   wide = false,
+  showResidentSwitcher = true,
 }: {
   title: string;
   children: ReactNode;
   onClose: () => void;
   wide?: boolean;
+  showResidentSwitcher?: boolean;
 }) {
   const { world } = useGame();
   return (
@@ -37,9 +39,11 @@ export function Modal({
             <X size={20} />
           </button>
         </header>
-        {world && !['确认操作', '确认一下', '跨设备存档'].includes(title) && (
-          <ResidentSwitcher world={world} inModal />
-        )}
+        {world &&
+          showResidentSwitcher &&
+          !['确认操作', '确认一下', '跨设备存档'].includes(title) && (
+            <ResidentSwitcher world={world} inModal />
+          )}
         {children}
       </section>
     </div>

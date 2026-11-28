@@ -2,6 +2,7 @@ import { drawOutskirts } from './OutskirtsScenes';
 import { destinationOpen } from '../engine/ExplorationEngine';
 import { destinations, discoveries } from '../content/places';
 import { gifts } from '../content/living';
+import type { KitchenScene } from '../content/kitchenStory';
 import { useEffect, useRef } from 'react';
 import { type World, type Scene, hour } from '../engine/model';
 const W = 480,
@@ -162,6 +163,52 @@ function painter(ctx: CanvasRenderingContext2D) {
   return { r, line, ellipse, plant, window, shelf, table, lamp, tree, person };
 }
 export type PixelPainter = ReturnType<typeof painter>;
+
+export function KitchenStoryArt({ scene }: { scene: KitchenScene }) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const ctx = canvas.current?.getContext('2d');
+    if (!ctx) return;
+    const { r, line, ellipse, window, table, person } = painter(ctx);
+    const night = scene === 'evening' || scene === 'song';
+    r(0, 0, 240, 114, night ? '#b4a181' : '#dfcba8');
+    r(0, 63, 240, 51, night ? '#a88b68' : '#cfaa7d');
+    for (let y = 65; y < 114; y += 10) line(0, y, 240, '#8b705840');
+    window(94, 13, 50, 33, night);
+    if (scene === 'tea') {
+      for (let i = 0; i < 6; i++) r(100 + i * 7, 17 + (i % 3) * 6, 1, 5, '#869eaa');
+    }
+    ellipse(120, 102, 79, 6, '#57422d26');
+    table(79, 74, 82, 13);
+    r(38, 79, 9, 19, '#8c6e53');
+    r(41, 86, 27, 5, '#a28061');
+    r(190, 79, 9, 19, '#8c6e53');
+    r(170, 86, 27, 5, '#a28061');
+    if (scene !== 'evening')
+      person(57, 95, '#42343c', '#798c80', '#edbc99', false, 1, false, true, true);
+    person(182, 95, '#493631', '#c48362', '#efbc94', false, 1, false, false, scene !== 'evening');
+
+    if (scene === 'tea') {
+      r(94, 70, 9, 10, '#e1e6d4');
+      r(103, 72, 3, 4, '#91a28c');
+      r(128, 73, 22, 7, '#eee1bc');
+      r(139, 73, 1, 7, '#b59973');
+    } else if (scene === 'meal') {
+      for (const x of [104, 138]) {
+        ellipse(x, 75, 10, 4, '#e9ddc5');
+        ellipse(x, 74, 7, 2, '#df9565');
+      }
+      r(120, 67, 4, 10, '#805e4f');
+    } else {
+      r(113, 65, 22, 13, '#735d54');
+      r(116, 68, 7, 7, '#bba98b');
+      r(128, 68, 4, 3, '#e0b371');
+      r(133, 57, 1, 8, '#5d5b5a');
+    }
+  }, [scene]);
+  return <canvas ref={canvas} width={240} height={114} aria-hidden="true" />;
+}
+
 function draw(
   ctx: CanvasRenderingContext2D,
   w: World,

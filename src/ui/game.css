@@ -1195,6 +1195,22 @@
   display: block;
   margin-top: 6px;
 }
+.kitchen-story canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+  image-rendering: pixelated;
+}
+.kitchen-story h3 {
+  margin: 4px 0 12px;
+}
+.kitchen-dialogue p:last-child {
+  margin-bottom: 0;
+}
+.kitchen-navigation {
+  margin-top: 16px;
+}
 @media (max-width: 600px) {
   .topbar .breadcrumb {
     display: none;

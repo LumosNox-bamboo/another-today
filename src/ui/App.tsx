@@ -9,6 +9,8 @@ import { careerActivityLabel } from '../engine/CareerEngine';
 import { usePwa } from '../pwa';
 import { FocusCompanion } from './FocusCompanion';
 import { Notes } from './Notes';
+import { KitchenStory } from './KitchenStory';
+import { kitchenStoryTitle, type KitchenStep } from '../content/kitchenStory';
 import { ResidentRail } from './ResidentRail';
 import { CharacterEditor } from './CharacterEditor';
 import { Tasks } from './Tasks';
@@ -153,8 +155,9 @@ export function App() {
   const [tab, setTab] = useState<Tab>('life'),
     [cloudOpen, setCloudOpen] = useState(false),
     [modal, setModal] = useState<
-      'chat' | 'notes' | 'tasks' | 'rewards' | 'focus' | 'items' | 'new' | null
+      'chat' | 'notes' | 'kitchen-story' | 'tasks' | 'rewards' | 'focus' | 'items' | 'new' | null
     >(null),
+    [kitchenPath, setKitchenPath] = useState<readonly KitchenStep[]>(['morning']),
     [selectedAnchor, setSelectedAnchor] = useState(''),
     [messages, setMessages] = useState<ChatMessage[]>([]),
     [chatText, setChatText] = useState(''),
@@ -971,7 +974,20 @@ export function App() {
       )}
       {modal === 'notes' && (
         <Modal title="小纸条" onClose={() => setModal(null)}>
-          <Notes world={w} />
+          <Notes world={w} onOpenStory={() => setModal('kitchen-story')} />
+        </Modal>
+      )}
+      {modal === 'kitchen-story' && (
+        <Modal
+          title={kitchenStoryTitle}
+          onClose={() => setModal(null)}
+          showResidentSwitcher={false}
+        >
+          <KitchenStory
+            path={kitchenPath}
+            onChange={setKitchenPath}
+            onBack={() => setModal('notes')}
+          />
         </Modal>
       )}
       {modal === 'rewards' && (

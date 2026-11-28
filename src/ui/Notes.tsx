@@ -1,8 +1,9 @@
 import { aiReady, useAISettings } from '../ai/settings';
+import { kitchenStoryTitle } from '../content/kitchenStory';
 import { AIMoment } from './AIMoment';
 import type { World } from '../engine/model';
 import { mutate } from '../store';
-export function Notes({ world: w }: { world: World }) {
+export function Notes({ world: w, onOpenStory }: { world: World; onOpenStory: () => void }) {
   const ai = aiReady(useAISettings());
   const notes = (w.notes || [])
     .filter((n) => n.residentId === w.household.active)
@@ -10,6 +11,9 @@ export function Notes({ world: w }: { world: World }) {
     .reverse();
   return (
     <section aria-label="人物纸条">
+      <div className="button-row">
+        <button onClick={onOpenStory}>{kitchenStoryTitle}</button>
+      </div>
       <p>{w.character.name}给你写的纸条，想起来再看就行。</p>
       {!notes.length && <p>信箱还是空的。白天偶尔会收到纸条，专注或开着免打扰时不会弹出来。</p>}
       {notes.map((n) => (
