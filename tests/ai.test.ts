@@ -10,6 +10,7 @@ import {
   AI_STORAGE,
 } from '../src/ai/settings';
 import { sharedAIContext, aiMessages, aiContext } from '../src/ai/context';
+import { companionChat, companionText } from '../src/ai/voice';
 import { requestAI, AI_TIMEOUT, aiUsage, canAutoAI } from '../src/ai/client';
 import { createWorld, defaultCharacter } from '../src/content/people';
 import { rememberPlayer } from '../src/engine/MemoryEngine';
@@ -83,6 +84,106 @@ it('sends bounded factual context and only opt-in player memories, without mutat
   expect(JSON.stringify(plain)).not.toContain('test-secret-only');
   expect(JSON.stringify(w)).toBe(before);
   expect(JSON.stringify(validateWorld(w))).not.toContain('test-secret-only');
+});
+it('teaches each task with examples while supplying only its relevant facts', () => {
+  const w = createWorld();
+  w.character.interest = '拉手风琴';
+  transact(w, -19, '本周的个人消费');
+  rememberPlayer(w, '我正在学德语', Date.now());
+  const prior = [{ role: 'player' as const, text: '我住在海边' }];
+  const note = aiMessages(w, 'note', '昨天下雨。', prior, true, '昨晚下过雨。');
+  const payload = JSON.stringify(note);
+  expect(note).toHaveLength(3);
+  expect(note[0].content).toContain('只改写原纸条');
+  expect(note[0].content).toContain('旧车票');
+  expect(note[1].content).toContain('小满');
+  expect(note[1].content).not.toContain('旧车票');
+  expect(note[2].content).toContain('昨天下雨。');
+  expect(note[2].content).toContain('昨晚下过雨。');
+  for (const unrelated of ['recentEvents', 'gameTime', '个人消费', '德语', '海边', '拉手风琴'])
+    expect(payload).not.toContain(unrelated);
+
+  const chat = aiMessages(w, 'chat', '我想安静坐会儿', prior, true);
+  expect(chat[0].content).toContain('行，我接着翻这页。');
+  expect(chat[1].content).toContain('本周的个人消费');
+  expect(chat[1].content).toContain('德语');
+  expect(chat.at(-2)?.content).toBe('我住在海边');
+  expect(aiMessages(w, 'inspiration', '找个新点子', [], false)[1].content).toContain('拉手风琴');
+  expect(aiMessages(w, 'shared', '尚未确认实际时长', [], false)[0].content).toContain(
+    '不用替玩家填时间',
+  );
+});
+it('removes presentation wrappers and declines unusable or repeated drafts', () => {
+  expect(companionText('note', ' ```text\nAI 纸条：等会儿想泡杯茶。\n``` ')).toBe(
+    '等会儿想泡杯茶。',
+  );
+  expect(companionText('chat', '  晚安。  ')).toBe('晚安。');
+  expect(() => companionText('note', '纸条：')).toThrow('正文');
+  expect(() => companionText('chat', '作为一个 AI，我很乐意。')).toThrow('正文');
+  expect(() => companionText('note', '字'.repeat(101))).toThrow('太长');
+  expect(() => companionText('note', '纸条：等会儿想泡杯茶。', '等会儿想泡杯茶。')).toThrow('一样');
+});
+it('reads optional player choices from the same response and accepts older plain replies', () => {
+  const output = JSON.stringify({
+    reply: '我在修收音机。',
+    choices: [
+      ' 天线松了吗？ ',
+      '天线松了吗？',
+      5,
+      '<p>格式错误</p>',
+      '长'.repeat(43),
+      '我先坐会儿。',
+    ],
+  });
+  expect(companionChat(`\`\`\`json\n${output}\n\`\`\``)).toEqual({
+    text: '我在修收音机。',
+    choices: ['天线松了吗？', '我先坐会儿。'],
+  });
+  expect(companionChat('我在修收音机。')).toEqual({ text: '我在修收音机。' });
+  expect(companionChat('{"reply":"晚安。","choices":[]}')).toEqual({ text: '晚安。', choices: [] });
+  expect(() => companionChat('{"reply":')).toThrow('聊天正文');
+});
+it('answers follow-up questions from the current resident’s own paper notes', () => {
+  const w = createWorld();
+  const roommate = addResident(w, '晚晚', 24, '室友');
+  const time = Date.now();
+  w.notes = [
+    {
+      id: 'note-1',
+      residentId: w.household.active,
+      author: '小满',
+      time,
+      text: '原先的奶泡打粗了。',
+      read: true,
+    },
+    {
+      id: 'note-2',
+      residentId: w.household.active,
+      author: '小满',
+      time,
+      text: '这回打出来的奶泡细多了。',
+      read: false,
+    },
+    {
+      id: 'note-3',
+      residentId: roommate,
+      author: '晚晚',
+      time,
+      text: '晚晚写的试色纸条。',
+      read: false,
+    },
+  ];
+  const facts = aiMessages(
+    w,
+    'chat',
+    '那后来呢？',
+    [{ role: 'player', text: '你那张纸条说的奶泡怎么样了？' }],
+    false,
+  )[1].content;
+  expect(facts).toContain('原先的奶泡打粗了。');
+  expect(facts).toContain('这回打出来的奶泡细多了。');
+  expect(facts).not.toContain('晚晚写的试色纸条。');
+  expect(aiMessages(w, 'chat', '今天做什么？', [], false)[1].content).not.toContain('recentNotes');
 });
 it('does not call an API while disabled; uses bounded authenticated requests when enabled', async () => {
   const fetcher = vi.fn().mockResolvedValue(ok());

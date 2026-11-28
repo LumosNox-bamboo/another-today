@@ -1,5 +1,18 @@
 import { resident } from './HouseholdEngine';
-import { type World, uid, random, HOUR, realDate, sceneNames, activityNames } from './model';
+import { careerTrack } from './CareerEngine';
+import type { CareerDuty } from '../content/careers';
+import {
+  type World,
+  type LifeEvent,
+  uid,
+  random,
+  DAY,
+  HOUR,
+  dayKey,
+  realDate,
+  sceneNames,
+  activityNames,
+} from './model';
 const gentle = [
   '发会儿呆也挺好。',
   '看到这张纸的时候，记得伸个懒腰。',
@@ -10,6 +23,23 @@ const gentle = [
   '我把句号画成太阳了。你认得出来吗？',
   '不用回。有空再聊。',
 ];
+
+function dutyOutcome(event: LifeEvent, duty: CareerDuty) {
+  return (['success', 'setback'] as const).find((result) =>
+    event.text.startsWith(`${duty.process}。${duty[result]}。`),
+  );
+}
+
+function careerNote(event: LifeEvent, duty: CareerDuty, followUp: boolean) {
+  const outcome = dutyOutcome(event, duty);
+  const written = outcome && duty.note?.[outcome];
+  if (written) return followUp ? `又试了一回。${written}` : written;
+  const result = outcome ? `${duty[outcome]}。` : event.text;
+  return followUp
+    ? `又做了一回「${duty.title}」。${result}`
+    : `这回做了「${duty.title}」。${result}`;
+}
+
 export function scheduleNote(w: World, now: number) {
   const s = w.living.notifications;
   if (!s.enabled || s.dnd || w.playerActivities.some((a) => !a.returned)) return;
@@ -66,13 +96,46 @@ export function scheduleNote(w: World, now: number) {
   ];
   let pick = random(w) * styles.reduce((sum, style) => sum + style.weight, 0);
   const voice = styles.find((style) => (pick -= style.weight) < 0)?.text || gentle[0];
-  const recent = sender.events
-    .filter((e) => !w.notes!.some((n) => n.source === e.id) && w.time - e.time < 2 * 86400000)
-    .at(-1);
   const roll = random(w);
-  const text =
-    recent && roll < 0.5
-      ? `${recent.text}\n\n${voice}`
+  const sent = new Set(w.notes.filter((n) => n.residentId === senderId).map((n) => n.source));
+  const duties = new Map(careerTrack(sender.character).duties.map((d) => [d.id, d]));
+  const mentioned = new Map<string, LifeEvent>();
+  for (const event of sender.events) {
+    if (!duties.has(event.definition) || !sent.has(event.id) || event.time > w.time) continue;
+    const previous = mentioned.get(event.definition);
+    if (!previous || event.time >= previous.time) mentioned.set(event.definition, event);
+  }
+  const recent = sender.events.filter(
+    (e) => !sent.has(e.id) && e.time <= w.time && w.time - e.time < 2 * DAY,
+  );
+  const careerEvents =
+    roll < 0.65
+      ? recent.flatMap((event) => {
+          const duty = duties.get(event.definition);
+          return duty ? [{ event, duty }] : [];
+        })
+      : [];
+  const latestDuties = [
+    ...new Map(careerEvents.map((entry) => [entry.duty.id, entry])).values(),
+  ].sort((a, b) => a.event.time - b.event.time);
+  const followUp = latestDuties
+    .filter(({ event, duty }) => {
+      const prior = mentioned.get(duty.id);
+      if (!prior || event.time <= prior.time || dayKey(event.time) === dayKey(prior.time))
+        return false;
+      const old = dutyOutcome(prior, duty);
+      const current = dutyOutcome(event, duty);
+      return old && current && old !== current;
+    })
+    .at(-1);
+  const freshDuties = latestDuties.filter(({ duty }) => !mentioned.has(duty.id));
+  const career =
+    followUp ?? freshDuties.filter(({ duty }) => duty.note).at(-1) ?? freshDuties.at(-1);
+  const everyday = roll < 0.5 ? recent.filter((e) => !duties.has(e.definition)).at(-1) : undefined;
+  const text = career
+    ? careerNote(career.event, career.duty, Boolean(followUp))
+    : everyday
+      ? `${everyday.text}\n\n${voice}`
       : roll < 0.75
         ? `我在${sceneNames[sender.activity.scene]}${activityNames[sender.activity.kind]}。${sender.needs.energy < 30 ? '有点累，等会儿想歇一下。' : voice}`
         : voice;
@@ -82,7 +145,7 @@ export function scheduleNote(w: World, now: number) {
     author: sender.character.name,
     time: now,
     text,
-    source: recent && roll < 0.5 ? recent.id : undefined,
+    source: career?.event.id ?? everyday?.id,
     read: false,
   });
   w.notes = w.notes.slice(-100);

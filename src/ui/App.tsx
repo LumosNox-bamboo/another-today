@@ -3,6 +3,7 @@ import { AIMoment } from './AIMoment';
 import { aiReady, useAISettings } from '../ai/settings';
 import { aiMessages } from '../ai/context';
 import { requestAI } from '../ai/client';
+import { companionChat } from '../ai/voice';
 import { careerTracks } from '../content/careers';
 import { CareerPanel } from './CareerPanel';
 import { careerActivityLabel } from '../engine/CareerEngine';
@@ -78,7 +79,7 @@ import {
 } from '../engine/model';
 import { setSpeed, type CatchUpReport, catchUp } from '../engine/SimulationClock';
 import { advance } from '../engine/SimulationEngine';
-import { reply, startFocus, returnFocus } from '../engine/ConversationEngine';
+import { chatChoices, reply, startFocus, returnFocus } from '../engine/ConversationEngine';
 import { rememberPlayer, forget } from '../engine/MemoryEngine';
 import { playerDraft } from '../engine/DiaryEngine';
 import { validateWorld } from '../engine/validation';
@@ -100,6 +101,7 @@ type Tab = (typeof nav)[number][0];
 type ChatMessage = {
   role: 'player' | 'character';
   text: string;
+  choices?: string[];
   remembered?: boolean;
   ai?: boolean;
   status?: string;
@@ -147,6 +149,7 @@ function Timeline({
 export function App() {
   const aiSettings = useAISettings();
   const chatRequest = useRef<AbortController | null>(null);
+  const chatInput = useRef<HTMLTextAreaElement>(null);
   const [aiBusy, setAiBusy] = useState(false);
   const pwa = usePwa();
   const realNow = useRealClock();
@@ -202,6 +205,7 @@ export function App() {
     window.addEventListener('keydown', escape);
     return () => window.removeEventListener('keydown', escape);
   }, [modal, confirm, s.report]);
+  const replyChoices = messages.at(-1)?.choices ?? [];
   async function send(text = chatText) {
     if (!w || !text.trim() || chatRequest.current || s.cloudPaused) return;
     text = text.trim().slice(0, 2000);
@@ -212,10 +216,15 @@ export function App() {
       answer = reply(world, text);
       if (consent) saved = rememberPlayer(world, text, Date.now());
     });
+    const offline: ChatMessage = {
+      role: 'character',
+      text: answer,
+      choices: chatChoices(w, text, answer, replyChoices),
+    };
     const nextMessages: ChatMessage[] = [
       ...messages,
       { role: 'player', text, remembered: saved },
-      ...(!aiReady(aiSettings) ? [{ role: 'character' as const, text: answer }] : []),
+      ...(!aiReady(aiSettings) ? [offline] : []),
     ];
     setMessages(nextMessages.slice(-80));
     setChatText('');
@@ -225,21 +234,23 @@ export function App() {
     chatRequest.current = controller;
     setAiBusy(true);
     try {
-      const result = await requestAI(
+      const response = await requestAI(
         aiMessages(w, 'chat', text, messages, aiSettings.shareMemories),
         controller.signal,
       );
       if (controller.signal.aborted || getSnapshot().world !== w || w.household.active !== owner)
         return;
-      nextMessages.push({ role: 'character', text: result, ai: true });
+      const result = companionChat(response);
+      nextMessages.push({
+        role: 'character',
+        text: result.text,
+        choices: chatChoices(w, text, result.text, replyChoices, result.choices),
+        ai: true,
+      });
       setMessages(nextMessages.slice(-80));
     } catch (e) {
       if (!controller.signal.aborted && getSnapshot().world === w && w.household.active === owner) {
-        nextMessages.push({
-          role: 'character',
-          text: answer,
-          status: (e as Error).message,
-        });
+        nextMessages.push({ ...offline, status: (e as Error).message });
         setMessages(nextMessages.slice(-80));
       }
     } finally {
@@ -476,7 +487,11 @@ export function App() {
               onObject={sceneClick}
               onChat={(text) => {
                 setModal('chat');
-                if (text) setMessages((m) => [...m, { role: 'character', text }]);
+                if (text)
+                  setMessages((m) => [
+                    ...m,
+                    { role: 'character', text, choices: chatChoices(w, '', text) },
+                  ]);
               }}
               onFocus={() => setModal('tasks')}
               onRewards={() => setModal('rewards')}
@@ -915,13 +930,46 @@ export function App() {
               <button onClick={() => chatRequest.current?.abort()}>取消等待</button>
             </div>
           )}
-          <div className="quick-prompts">
-            {['你今天做了什么？', '你记得我什么？', '今天有点累', ...lifePrompts].map((text) => (
-              <button key={text} disabled={aiBusy || s.cloudPaused} onClick={() => void send(text)}>
-                {text}
-              </button>
-            ))}
-          </div>
+          {replyChoices.length > 0 && !aiBusy && (
+            <div className="chat-replies" role="group" aria-label="可以这样接">
+              <small>可以这样接</small>
+              <div className="quick-prompts">
+                {replyChoices.map((choice) => (
+                  <button
+                    key={choice}
+                    disabled={s.cloudPaused}
+                    onClick={() => {
+                      setChatText((draft) =>
+                        !draft.trim() || replyChoices.includes(draft)
+                          ? choice
+                          : `${draft.trimEnd()}\n${choice}`.slice(0, 2000),
+                      );
+                      chatInput.current?.focus();
+                    }}
+                  >
+                    {choice}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+          <details
+            className="chat-topics"
+            open={!messages.some((message) => message.role === 'player')}
+          >
+            <summary>其他话题</summary>
+            <div className="quick-prompts">
+              {['你今天做了什么？', '你记得我什么？', '今天有点累', ...lifePrompts].map((text) => (
+                <button
+                  key={text}
+                  disabled={aiBusy || s.cloudPaused}
+                  onClick={() => void send(text)}
+                >
+                  {text}
+                </button>
+              ))}
+            </div>
+          </details>
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -930,6 +978,7 @@ export function App() {
           >
             <div className="chat-input">
               <textarea
+                ref={chatInput}
                 aria-label="聊天内容"
                 placeholder="把今天的一小段，告诉 TA…"
                 maxLength={2000}

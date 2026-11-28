@@ -116,7 +116,7 @@ export function AISettingsPanel() {
           checked={draft.shareMemories}
           onChange={(e) => edit('shareMemories', e.target.checked)}
         />
-        额外附带我已授权保存的最近记忆（最多 5 条）
+        聊天时附上我允许保存的最近记忆（最多 5 条）
       </label>
       <label className="check">
         <input

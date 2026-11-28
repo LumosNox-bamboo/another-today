@@ -35,9 +35,16 @@ test('friends can create, play, export and resume their own browser world', asyn
   await expect(page.getByRole('textbox', { name: '聊天内容' })).toBeVisible();
   await page.getByRole('button', { name: '你的工作或学业怎么样？', exact: true }).click();
   await expect(page.locator('.message').last()).toContainText('还没有记下实际完成');
-  await page.getByRole('button', { name: '你在忙什么？', exact: true }).click();
+  const next = page.getByRole('group', { name: '可以这样接' });
+  await expect(next.getByRole('button', { name: '你接下来想练什么？' })).toBeVisible();
+  await page.getByText('其他话题', { exact: true }).click();
+  await page
+    .locator('.chat-topics')
+    .getByRole('button', { name: '你在忙什么？', exact: true })
+    .click();
   const scene = (await saved()).activity.scene as Scene;
   await expect(page.locator('.message').last()).toContainText(sceneNames[scene]);
+  await expect(next.getByRole('button', { name: '你接下来想练什么？' })).toBeHidden();
   await page.getByRole('textbox', { name: '聊天内容' }).fill('晚安');
   await page.getByRole('button', { name: '发送', exact: true }).click();
   await expect
@@ -897,15 +904,26 @@ test.describe('optional AI browser integration', () => {
     let failure = false;
     respond = async (body) => {
       calls.push(body);
+      const aboutRadio = body.messages.at(-1)?.content.includes('收音机');
+      const content =
+        body.messages.length === 1
+          ? '连接成功。'
+          : JSON.stringify(
+              aboutRadio
+                ? {
+                    reply: '已经能收到台了。',
+                    choices: ['那我也听一会儿。', '你后来换过天线吗？'],
+                  }
+                : {
+                    reply: '这是测试服务的陪伴回复。我在修收音机。<script>不执行</script>',
+                    choices: ['收音机还能收到台吗？', '我就在旁边坐会儿。'],
+                  },
+            );
       return {
         status: failure ? 429 : 200,
         body: failure
           ? { error: 'do-not-display-provider-secret' }
-          : {
-              choices: [
-                { message: { content: '这是测试服务的陪伴回复。<script>不执行</script>' } },
-              ],
-            },
+          : { choices: [{ message: { content } }] },
       };
     };
     await page.goto('./');
@@ -941,11 +959,24 @@ test.describe('optional AI browser integration', () => {
     expect(raw).not.toContain('fake-private-key-for-test');
     expect(raw).not.toContain('测试服务的陪伴回复');
     await page.screenshot({ path: test.info().outputPath('ai-chat.png'), fullPage: true });
+    const followups = page.getByRole('group', { name: '可以这样接' });
+    const input = page.getByRole('textbox', { name: '聊天内容' });
+    const sent = calls.length;
+    await followups.getByRole('button', { name: '收音机还能收到台吗？', exact: true }).click();
+    await expect(input).toHaveValue('收音机还能收到台吗？');
+    expect(calls).toHaveLength(sent);
+    await input.fill('收音机已经能收到台了吗？');
+    await page.getByRole('button', { name: '发送', exact: true }).click();
+    await expect(page.locator('.message').last()).toContainText('已经能收到台了。');
+    await expect(followups.getByRole('button', { name: '那我也听一会儿。' })).toBeVisible();
+    await expect(followups.getByRole('button', { name: '收音机还能收到台吗？' })).toBeHidden();
+    expect(calls).toHaveLength(sent + 1);
     failure = true;
     await page.getByRole('textbox', { name: '聊天内容' }).fill('晚安');
     await page.getByRole('button', { name: '发送', exact: true }).click();
     await expect(page.locator('.message').last()).toContainText('已使用本地回复');
     await expect(page.locator('.message').last()).toContainText(/晚安|今晚|明天再见/);
+    await expect(followups).toBeHidden();
     await expect(page.locator('body')).not.toContainText('do-not-display-provider-secret');
     await page.reload();
     await page.locator('nav').getByRole('button', { name: '设置', exact: true }).click();
@@ -1014,11 +1045,26 @@ test.describe('optional AI browser integration', () => {
     scheduleNote(world, noon.getTime());
     validateWorld(world);
     const calls: { messages: { content: string }[] }[] = [];
+    const noteReplies = [
+      '作为一个 AI，我可以帮你写纸条。',
+      '纸条：等会儿想泡杯茶。',
+      '我先去泡壶茶。',
+    ];
     respond = async (body) => {
       calls.push(body);
       return {
         status: 200,
-        body: { choices: [{ message: { content: '测试服务：根据本次真实记录说说感受。' } }] },
+        body: {
+          choices: [
+            {
+              message: {
+                content: body.messages[0].content.includes('只改写原纸条')
+                  ? noteReplies.shift()
+                  : '测试服务：根据本次真实记录说说感受。',
+              },
+            },
+          ],
+        },
       };
     };
     await page.addInitScript(
@@ -1053,7 +1099,16 @@ test.describe('optional AI browser integration', () => {
     const note = page.getByRole('dialog', { name: '小纸条' });
     await expect(note).not.toContainText(world.notes![0].text);
     await note.getByRole('button', { name: '拆开 AI 纸条' }).first().click();
-    await expect(note.locator('.ai-prose')).toContainText('根据本次真实记录');
+    await expect(note.getByRole('status')).toContainText('先看原来的纸条吧。');
+    await expect(note).toContainText(world.notes![0].text);
+    await note.getByRole('button', { name: '拆开 AI 纸条' }).first().click();
+    await expect(note.locator('.ai-prose')).toContainText('等会儿想泡杯茶。');
+    await expect(note.locator('.ai-prose')).not.toContainText('纸条：');
+    await expect(note).not.toContainText(world.notes![0].text);
+    await note.getByRole('button', { name: '换一种说法 · AI' }).click();
+    await expect(note.locator('.ai-prose')).toContainText('我先去泡壶茶。');
+    expect(calls.at(-1)!.messages.at(-1)!.content).toContain('等会儿想泡杯茶。');
+    expect(JSON.stringify(calls.at(-1))).not.toContain('recentPersonalTransactions');
     await note.getByRole('button', { name: '关闭', exact: true }).click();
     await page.locator('nav').getByRole('button', { name: '双人日记', exact: true }).click();
     await page.getByLabel('小人日记日期').selectOption(world.diaries[0].date);
@@ -1066,7 +1121,7 @@ test.describe('optional AI browser integration', () => {
     await page.getByRole('tab', { name: '礼物与作品' }).click();
     await page.getByRole('button', { name: '一起找一点创作灵感 · AI' }).click();
     await expect(page.locator('.ai-prose')).toContainText('根据本次真实记录');
-    expect(calls).toHaveLength(5);
+    expect(calls).toHaveLength(7);
     expect(calls.every((c) => !JSON.stringify(c).includes('fake-fixture-key'))).toBe(true);
     const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('another-today')!));
     expect(saved.money).toBe(world.money);

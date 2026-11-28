@@ -1,6 +1,12 @@
 import { dialogue } from '../content/dialogue';
 import { lifeReply } from './LifeInteractionEngine';
 import { type World, gameTime, activityNames, clamp } from './model';
+
+const goodbye =
+  /^(?:晚安(?:呀|啦)?|明天见|回头聊|我先去忙了|我先回去了|我(?:先)?睡(?:觉去)?了)[。！!…~～\s]*$/;
+const quiet =
+  /^(?:[好嗯][，, ]*)?(?:我(?:就|想先?|先)?(?:在这儿|在旁边|安静)?坐一?会儿(?:就好|吧)?|你接着忙吧)[。！!…\s]*$/;
+
 export function reply(w: World, input: string): string {
   const s = input.trim(),
     c = w.character,
@@ -14,6 +20,12 @@ export function reply(w: World, input: string): string {
   const intro = t.extraversion < 35 ? '嗯，我在。' : say(dialogue.greeting);
   if (/不要记|别记住|别保存/.test(s))
     return '好，这句我不记。关掉聊天窗口就看不到了。以前保存过的内容，可以到「记忆」里一条条删。';
+  if (goodbye.test(s)) return /晚安|明天见|睡/.test(s) ? say(dialogue.goodnight) : '好，回头见。';
+  if (quiet.test(s)) return '行，我接着忙手上的事。';
+  if (/^你最近写了什么纸条[？?]?$/.test(s)) {
+    const note = w.notes?.filter((n) => n.residentId === w.household.active).at(-1);
+    return note ? `我最近写了这张。\n${note.text}` : '这几天还没写过纸条。';
+  }
   const contextual = lifeReply(w, s);
   if (contextual) return contextual;
   if (/你.*(今天|做了|干了|最近)|发生|经历/.test(s)) {
@@ -46,4 +58,35 @@ export function reply(w: World, input: string): string {
     return '要读书？可以在「任务与计划」里写下来，也可以开个番茄钟。回来再填自己做了什么。';
   return say(dialogue.listening);
 }
+
+export function chatChoices(
+  w: World,
+  input: string,
+  answer: string,
+  previous: readonly string[] = [],
+  suggested?: readonly string[],
+) {
+  if (goodbye.test(input) || suggested?.length === 0) return [];
+  const fresh = (choice: string) => choice !== input && !previous.includes(choice);
+  if (quiet.test(input)) return ['你接着忙吧。', '我先回去了。'].filter(fresh);
+  const fromModel = suggested?.filter(fresh);
+  if (fromModel?.length) return fromModel;
+
+  const topic = `${input}\n${answer}`;
+  const relevant = /纸条|便签/.test(topic)
+    ? ['你最近写了什么纸条？', '跟我说说你今天做了什么。']
+    : /工作|学业|试色|练习|想练|答疑|拉花/.test(topic)
+      ? ['你接下来想练什么？', '最近有什么作品？', '你在忙什么？']
+      : /累|烦|难过|歇会儿|坐会儿/.test(topic)
+        ? ['我在这儿坐会儿就好。', '换个话题吧，最近去了哪里？', '我先去忙了。']
+        : /散步|去了哪里|见闻/.test(topic)
+          ? ['讲讲散步见闻。', '给我看看收藏。']
+          : [];
+  const other = ['你今天做了什么？', '最近去了哪里？', '你最近写了什么纸条？', '我先去忙了。'];
+  const offset = (w.companion.conversations + other.length - 1) % other.length;
+  return [...new Set([...relevant, ...other.slice(offset), ...other.slice(0, offset)])]
+    .filter(fresh)
+    .slice(0, 3);
+}
+
 export { startShared as startFocus, returnShared as returnFocus } from './SharedActivityEngine';

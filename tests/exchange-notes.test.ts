@@ -1,14 +1,16 @@
 import { editAppearance, editPersonality, resident } from '../src/engine/HouseholdEngine';
 import { useFocusReward } from '../src/engine/FocusRewardEngine';
 import { it, expect } from 'vitest';
-import { createWorld } from '../src/content/people';
+import { createWorld, defaultCharacter } from '../src/content/people';
+import { careerTracks } from '../src/content/careers';
+import { completeCareerActivity } from '../src/engine/CareerEngine';
 import { addResident, selectResident, commandResident } from '../src/engine/HouseholdEngine';
 import { addTask, completeTask, useTaskItem } from '../src/engine/TaskEngine';
 import { startShared, returnShared, confirmShared } from '../src/engine/SharedActivityEngine';
 import { creditPoints, redeem, useActionTicket, maybeNPCGift } from '../src/engine/ExchangeEngine';
 import { scheduleNote } from '../src/engine/NoteEngine';
 import { validateWorld } from '../src/engine/validation';
-import { HOUR, MINUTE } from '../src/engine/model';
+import { DAY, HOUR, MINUTE, type World } from '../src/engine/model';
 
 it('awards points once per confirmed task/focus and preserves them across resident switches and saves', () => {
   const w = createWorld();
@@ -186,4 +188,69 @@ it('personality changes note wording under identical seeds and circumstances', (
     if (a.notes![0].text !== b.notes![0].text) different++;
   }
   expect(different).toBeGreaterThan(20);
+});
+
+it('gives each career and course track a distinct paper note for both outcomes', () => {
+  for (const track of careerTracks) {
+    const duty = track.duties.find((entry) => entry.note);
+    expect(duty?.note?.success, track.name).toBeTruthy();
+    expect(duty?.note?.setback, track.name).toBeTruthy();
+    expect(duty?.note?.success).not.toBe(duty?.note?.setback);
+  }
+});
+
+it('follows up after a later completed duty, using the actual outcome after reload', () => {
+  const now = new Date(2026, 9, 20, 10).getTime();
+  const w = createWorld({ ...defaultCharacter, job: '咖啡师' }, now, 1);
+  w.living.notifications.dailyLimit = 5;
+  const track = careerTracks.find((entry) => entry.id === 'barista')!;
+  const duty = track.duties.find((entry) => entry.note)!;
+  const finishPractice = (world: World, seed: number) => {
+    const start = world.time;
+    world.time = world.simulatedUntil = start + 30 * MINUTE;
+    world.activity = {
+      kind: track.activity,
+      scene: track.scene,
+      start,
+      end: world.time,
+      career: { track: track.id, duty: duty.id },
+    };
+    world.seed = seed;
+    completeCareerActivity(world);
+    return world.events.at(-1)!;
+  };
+  const rough = finishPractice(w, 12288);
+  expect(rough.text).toContain(duty.setback);
+  w.seed = 1;
+  scheduleNote(w, now);
+  expect(w.notes?.at(-1)).toMatchObject({
+    source: rough.id,
+    text: '奶泡打得有点粗。我洗了遍蒸汽棒，接着练。',
+  });
+
+  const sameDay = finishPractice(w, 1);
+  scheduleNote(w, now + 4 * HOUR);
+  expect(w.notes?.some((note) => note.source === sameDay.id)).toBe(false);
+  expect(w.notes?.at(-1)?.text).not.toContain('又试了一回');
+
+  const loaded = validateWorld(JSON.parse(JSON.stringify(w)));
+  loaded.time += DAY;
+  const earlierSuccess = finishPractice(loaded, 1);
+  const stillRough = finishPractice(loaded, 12288);
+  expect(stillRough.text).toContain(duty.setback);
+  loaded.seed = 1;
+  scheduleNote(loaded, now + DAY);
+  expect(loaded.notes?.some((note) => note.source === earlierSuccess.id)).toBe(false);
+  expect(loaded.notes?.some((note) => note.source === stillRough.id)).toBe(false);
+
+  const later = finishPractice(loaded, 1);
+  expect(later.text).toContain(duty.success);
+  loaded.seed = 1;
+  scheduleNote(loaded, now + DAY + 4 * HOUR);
+  expect(loaded.notes?.at(-1)).toMatchObject({
+    source: later.id,
+    text: '又试了一回。拉花的图案画得简单，奶泡倒是打细了。',
+  });
+  scheduleNote(loaded, now + DAY + 4 * HOUR);
+  expect(loaded.notes?.filter((note) => note.source === later.id)).toHaveLength(1);
 });

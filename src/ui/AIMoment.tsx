@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { type World } from '../engine/model';
 import { getSnapshot, useGame } from '../store';
 import { aiReady, useAISettings } from '../ai/settings';
-import { aiMessages, type AIKind } from '../ai/context';
+import { aiMessages } from '../ai/context';
+import { companionText, type AIKind } from '../ai/voice';
 import { requestAI, canAutoAI } from '../ai/client';
 const cache = new Map<string, string>();
 const attempted = new Set<string>();
@@ -25,7 +26,7 @@ export function AIMoment({
 }) {
   const settings = useAISettings();
   const paused = useGame().cloudPaused;
-  const key = `${settings.baseUrl}:${settings.model}:${settings.shareMemories}:${w.createdReal}:${w.household.active}:${kind}:${source}:${basis}`;
+  const key = `${settings.baseUrl}:${settings.model}:${w.createdReal}:${w.household.active}:${kind}:${source}:${basis}`;
   const [text, setText] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -38,18 +39,20 @@ export function AIMoment({
   async function generate(auto = false) {
     if (pending.current || paused) return;
     const actor = w.household.active;
+    const previousDraft = cache.get(key);
     const controller = new AbortController();
     pending.current = controller;
     setBusy(true);
     setError('');
     try {
-      const result = await requestAI(
-        aiMessages(w, kind, `本次要表达的资料：${basis}`, [], settings.shareMemories),
+      const response = await requestAI(
+        aiMessages(w, kind, `本次要表达的资料：${basis}`, [], false, previousDraft),
         controller.signal,
         auto,
       );
       if (controller.signal.aborted || getSnapshot().world !== w || w.household.active !== actor)
         return;
+      const result = companionText(kind, response, previousDraft);
       cache.set(key, result);
       if (cache.size > 60) cache.delete(cache.keys().next().value!);
       setText(result);
@@ -108,9 +111,10 @@ export function AIMoment({
       )}
       {error && (
         <p role="status" className="muted">
-          {directNote ? '纸条暂时没写好，可以稍后再拆开。' : '原有内容仍可使用。'} {error}
+          {error} {directNote && !text ? '先看原来的纸条吧。' : '可以稍后再试。'}
         </p>
       )}
+      {directNote && error && !text && <p>{basis}</p>}
     </div>
   );
 }

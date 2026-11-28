@@ -117,6 +117,7 @@ test.describe.serial('real Electron desktop', () => {
     await expect
       .poll(async () => (await state()).memories.some((m) => m.content === '我正在学习德语'))
       .toBe(true);
+    await page.getByText('其他话题', { exact: true }).click();
     await page.getByRole('button', { name: '你记得我什么？' }).click();
     await expect(page.locator('.message.character').last()).toContainText('我正在学习德语');
     await page.screenshot({

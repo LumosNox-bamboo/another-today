@@ -4,7 +4,7 @@ import { careerTracks } from '../src/content/careers';
 import { createWorld, defaultCharacter } from '../src/content/people';
 import { validateContent } from '../src/engine/ContentValidator';
 import { eligibleEvent, sampleEvent } from '../src/engine/EventEngine';
-import { reply } from '../src/engine/ConversationEngine';
+import { chatChoices, reply } from '../src/engine/ConversationEngine';
 import { bindCareerActivity, completeCareerActivity } from '../src/engine/CareerEngine';
 import { DAY, HOUR, type Character } from '../src/engine/model';
 const now = Date.UTC(2026, 9, 20, 10);
@@ -113,4 +113,18 @@ it('career conversation distinguishes a route from actual completed practice', (
   expect(text).toContain(w.events.find((e) => e.definition.startsWith('software-'))!.text);
   w.needs.energy = 10;
   expect(reply(w, '你现在感觉怎么样？')).toContain('休息');
+});
+
+it('changes reply suggestions with the topic and leaves a clear end to the chat', () => {
+  const w = fresh();
+  const work = '你的工作或学业怎么样？';
+  const workChoices = chatChoices(w, work, reply(w, work));
+  expect(workChoices).toContain('你接下来想练什么？');
+  const trips = '最近去了哪里？';
+  const tripChoices = chatChoices(w, trips, reply(w, trips), workChoices);
+  expect(tripChoices).toContain('讲讲散步见闻。');
+  expect(tripChoices.every((choice) => !workChoices.includes(choice))).toBe(true);
+  expect(chatChoices(w, '晚安。', '明天见。', [], ['再说一会儿？'])).toEqual([]);
+  expect(reply(w, '我在这儿坐会儿就好。')).toBe('行，我接着忙手上的事。');
+  expect(chatChoices(w, '我在这儿坐会儿就好。', '行。')).toEqual(['你接着忙吧。', '我先回去了。']);
 });

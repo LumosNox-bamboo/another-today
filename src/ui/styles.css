@@ -1582,6 +1582,20 @@ svg {
   padding: 7px 9px;
   background: transparent;
 }
+.chat-replies,
+.chat-topics {
+  margin: 10px 0;
+}
+.chat-replies .quick-prompts,
+.chat-topics .quick-prompts {
+  margin: 6px 0 0;
+}
+.chat-replies button {
+  color: #454b40;
+  font-size: 12px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 .chat-input {
   display: flex;
   gap: 8px;
@@ -2410,7 +2424,7 @@ svg {
   display: block;
   margin-top: 12px;
 }
-.messages + .quick-prompts {
+.chat-topics .quick-prompts {
   max-height: 110px;
   overflow: auto;
 }
