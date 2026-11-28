@@ -35,7 +35,7 @@ test.describe.serial('real Electron desktop', () => {
     await rm(data, { recursive: true, force: true });
   });
   test('creates a character and displays the live world with sandboxed renderer', async () => {
-    await expect(page.getByText('TA 是什么样的人？')).toBeVisible();
+    await expect(page.getByRole('heading', { name: '角色资料', exact: true })).toBeVisible();
     await page.getByLabel('名字', { exact: true }).fill('小满');
     await expect(page.getByLabel('名字', { exact: true })).toHaveValue('小满');
     await page.screenshot({
@@ -87,7 +87,7 @@ test.describe.serial('real Electron desktop', () => {
     for (let i = 0; i < 4; i++) await page.getByRole('button', { name: '快进 6 小时' }).click();
     await expect.poll(async () => (await state()).diaries.length).toBeGreaterThan(0);
     await page.locator('nav').getByRole('button', { name: '双人日记', exact: true }).click();
-    await expect(page.getByText('只写下你真实提供的片刻。')).toBeVisible();
+    await expect(page.getByLabel('玩家日记日期')).toBeVisible();
     await page.getByRole('button', { name: '整理已确认记录' }).click();
     await expect(
       page.getByText('这一天没有已授权的分享或活动记录，不会自动补写经历。'),

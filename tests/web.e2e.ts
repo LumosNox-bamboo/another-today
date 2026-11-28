@@ -10,7 +10,7 @@ import { startShared, returnShared, confirmShared } from '../src/engine/SharedAc
 import { scheduleInteraction } from '../src/engine/InteractionScheduler';
 import { scheduleNote } from '../src/engine/NoteEngine';
 import { validateWorld } from '../src/engine/validation';
-import { DAY, MINUTE } from '../src/engine/model';
+import { DAY, MINUTE, sceneNames, type Scene } from '../src/engine/model';
 import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 
@@ -21,7 +21,7 @@ test('friends can create, play, export and resume their own browser world', asyn
     if (message.type() === 'error') errors.push(message.text());
   });
   await page.goto('./');
-  await expect(page.getByText('TA 是什么样的人？')).toBeVisible();
+  await expect(page.getByRole('heading', { name: '角色资料', exact: true })).toBeVisible();
   await page.getByRole('button', { name: '继续认识 TA' }).click();
   await page.getByRole('button', { name: '继续认识 TA' }).click();
   await page.getByRole('button', { name: '开始另一个今天' }).click();
@@ -36,7 +36,8 @@ test('friends can create, play, export and resume their own browser world', asyn
   await page.getByRole('button', { name: '你的工作或学业怎么样？', exact: true }).click();
   await expect(page.locator('.message').last()).toContainText('还没有记下实际完成');
   await page.getByRole('button', { name: '你在忙什么？', exact: true }).click();
-  await expect(page.locator('.message').last()).toContainText('地点是');
+  const scene = (await saved()).activity.scene as Scene;
+  await expect(page.locator('.message').last()).toContainText(sceneNames[scene]);
   await page.getByRole('textbox', { name: '聊天内容' }).fill('晚安');
   await page.getByRole('button', { name: '发送', exact: true }).click();
   await expect
@@ -161,7 +162,7 @@ test('outskirts visits, suggestions, keepsakes and six distinct scenes work with
   const name = (await saved()).character.name;
   await page.locator('nav').getByRole('button', { name: '世界', exact: true }).click();
   await page.getByRole('tab', { name: '散步与见闻' }).click();
-  await expect(page.getByText('走远一点，也可以慢慢来')).toBeVisible();
+  await expect(page.getByRole('heading', { name: '去哪儿走走？', exact: true })).toBeVisible();
   await expect(page.locator('.destination-card')).toHaveCount(6);
   const originalActivity = (await saved()).activity;
   const river = page
