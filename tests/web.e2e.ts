@@ -10,7 +10,7 @@ import { startShared, returnShared, confirmShared } from '../src/engine/SharedAc
 import { scheduleInteraction } from '../src/engine/InteractionScheduler';
 import { scheduleNote } from '../src/engine/NoteEngine';
 import { validateWorld } from '../src/engine/validation';
-import { DAY, MINUTE, sceneNames, type Scene } from '../src/engine/model';
+import { DAY, MINUTE, sceneNames, type Scene, type World } from '../src/engine/model';
 import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 
@@ -309,12 +309,24 @@ test('household controls persist members, commands and the selected resident', a
     'aria-pressed',
     'true',
   );
-  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('another-today')!));
-  expect(saved.household.members.length).toBe(2);
-  expect(saved.household.bonds[0].warmth).toBeGreaterThan(55);
-  expect(saved.memories.some((m: { content: string }) => m.content.includes('小满和小禾'))).toBe(
-    true,
+  const saved = await page.evaluate(
+    () => JSON.parse(localStorage.getItem('another-today')!) as World,
   );
+  expect(saved.household.members.length).toBe(2);
+  const encounter = saved.events.find(
+    (event) => event.definition === 'family-moment' || event.definition === 'family-friction',
+  );
+  expect(encounter).toBeDefined();
+  expect(saved.household.bonds[0]).toMatchObject(
+    encounter?.definition === 'family-friction'
+      ? { warmth: 55, conflict: 1 }
+      : { warmth: 57, conflict: 0 },
+  );
+  expect(
+    saved.memories.some(
+      (memory) => memory.source === encounter?.id && memory.content.includes('小满和小禾'),
+    ),
+  ).toBe(true);
   await dialog.getByRole('button', { name: '切换到小满' }).click();
   await expect(dialog.getByRole('heading', { name: '小满的安排' })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
